@@ -429,7 +429,7 @@ void AP_BoardConfig::set_default_safety_ignore_mask(uint32_t mask)
 void AP_BoardConfig::init_safety()
 {
     board_init_safety();
-    board_init_debug();
+   // board_init_debug();
 }
 
 /*
