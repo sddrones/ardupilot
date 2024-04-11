@@ -28,6 +28,8 @@
 #include <AP_HAL/utility/sparse-endian.h>
 #include <AP_Math/AP_Math.h>
 
+#include <GCS_MAVLink/GCS.h>
+
 #define QMC5883L_REG_CONF1 0x09
 #define QMC5883L_REG_CONF2 0x0A
 
@@ -159,6 +161,7 @@ bool AP_Compass_QMC5883L::_check_whoami()
 
 void AP_Compass_QMC5883L::timer()
 {
+    //static uint8_t cnt = 0;
     struct PACKED {
     	le16_t rx;
     	le16_t ry;
@@ -189,6 +192,13 @@ void AP_Compass_QMC5883L::timer()
     printf("mag.y:%d\n",y);
     printf("mag.z:%d\n",z);
 #endif
+    // if(cnt++ >= 25)
+    // {
+    //     cnt = 0;
+    //     GCS_SEND_TEXT(MAV_SEVERITY_INFO, "\nmag.x=%05d\n",x);
+    //     GCS_SEND_TEXT(MAV_SEVERITY_INFO, "\nmag.y=%05d\n",y);
+    //     GCS_SEND_TEXT(MAV_SEVERITY_INFO, "\nmag.z=%05d\n",z);
+    // }
 
     Vector3f field = Vector3f{x * range_scale , y * range_scale, z * range_scale };
 

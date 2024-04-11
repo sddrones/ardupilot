@@ -25,6 +25,7 @@
 
 #include "ModeReason.h" // reasons can't be defined in this header due to circular loops
 
+#include <AA_Flytouav/AA_Flytouav_AT32F421.h>
 #include <AP_AHRS/AP_AHRS.h>
 #include <AP_AccelCal/AP_AccelCal.h>
 #include <AP_Airspeed/AP_Airspeed.h>
@@ -302,6 +303,7 @@ protected:
     AP_GPS gps;
 #endif
     AP_Baro barometer;
+    AA_Flytouav_AT32F421 *flytouav_AT32F421;
     Compass compass;
     AP_InertialSensor ins;
 #if HAL_BUTTON_ENABLED

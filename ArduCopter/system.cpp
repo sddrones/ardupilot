@@ -1,5 +1,6 @@
 #include "Copter.h"
 #include <AP_ESC_Telem/AP_ESC_Telem.h>
+#include <AP_HAL/I2CDevice.h>
 
 /*****************************************************************************
 *   The init_ardupilot function processes everything we need for an in - air restart
@@ -7,6 +8,8 @@
 *        ground start in that case.
 *
 *****************************************************************************/
+
+#define GET_I2C_DEVICE(bus, address) hal.i2c_mgr->get_device(bus, address)
 
 static void failsafe_check_static()
 {
@@ -50,6 +53,8 @@ void Copter::init_ardupilot()
 
     // setup telem slots with serial ports
     gcs().setup_uarts();
+
+    flytouav_AT32F421 = AA_Flytouav_AT32F421::probe(std::move(GET_I2C_DEVICE(HAL_FLYTOUAV_AT32F421_BUS, HAL_FLYTOUAV_AT32F421_I2C_ADDR)));
 
 #if OSD_ENABLED == ENABLED
     osd.init();
