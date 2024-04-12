@@ -18,7 +18,7 @@ define CH_CFG_ST_RESOLUTION 16
 FLASH_SIZE_KB 1024
 
 #speed -O2 speed optimization, but firmware becomes larger。
-env OPTIMIZE -O2
+#env OPTIMIZE -O2
 
 # only one I2C bus
 I2C_ORDER I2C1
@@ -151,10 +151,10 @@ define HAL_DEFAULT_INS_FAST_SAMPLE 3
 define AP_BARO_MS56XX_ENABLED 1
 BARO MS56XX SPI:ms5611
 # probe for I2C BMP280, but allow init on board variants without onboard baro too
-BARO BMP280 I2C:0:0x76
+#BARO BMP280 I2C:0:0x76
 define HAL_BARO_ALLOW_INIT_NO_BARO
 define AP_BARO_BACKEND_DEFAULT_ENABLED 0
-define AP_BARO_BMP280_ENABLED 1
+#define AP_BARO_BMP280_ENABLED 1
 
 define HAL_FLYTOUAV_AT32F421_BUS 0
 define HAL_FLYTOUAV_AT32F421_I2C_ADDR 0X37
