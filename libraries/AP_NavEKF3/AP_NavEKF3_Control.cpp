@@ -592,7 +592,7 @@ bool NavEKF3_core::use_compass(void) const
 
     const auto &compass = dal.compass();
     return compass.use_for_yaw(magSelectIndex) &&
-           !allMagSensorsFailed && !motorsArmed;//when armed. not use compass. 20220516 -vincent xjw@163.com
+           !allMagSensorsFailed;// && !motorsArmed;//when armed. not use compass. 20220516 -vincent xjw@163.com
 }
 
 // are we using (aka fusing) a non-compass yaw?

@@ -118,6 +118,11 @@
 #define AP_SERIALMANAGER_EFI_MS_BUFSIZE_RX     512
 #define AP_SERIALMANAGER_EFI_MS_BUFSIZE_TX     16
 
+// AT32 protocol
+#define AP_AT32_BAUD           115
+#define AP_AT32_BUFSIZE_RX     512
+#define AP_AT32_BUFSIZE_TX     16
+
 // SBUS servo outputs
 #define AP_SERIALMANAGER_SBUS1_BAUD           100000
 #define AP_SERIALMANAGER_SBUS1_BUFSIZE_RX     16

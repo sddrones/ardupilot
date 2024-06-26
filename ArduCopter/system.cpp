@@ -220,6 +220,11 @@ void Copter::init_ardupilot()
         set_mode(Mode::Number::STABILIZE, ModeReason::UNAVAILABLE);
     }
 
+     // Set GPIOA-7 as output
+    //hal.gpio->pinMode(64+13, HAL_GPIO_OUTPUT);
+    //hal.gpio->write(64+13, true);
+    //hal.gpio->write(64+13, false);
+
     pos_variance_filt.set_cutoff_frequency(g2.fs_ekf_filt_hz);
     vel_variance_filt.set_cutoff_frequency(g2.fs_ekf_filt_hz);
     hgt_variance_filt.set_cutoff_frequency(g2.fs_ekf_filt_hz);

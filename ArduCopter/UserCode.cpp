@@ -16,9 +16,21 @@ void Copter::userhook_FastLoop()
 #endif
 
 #ifdef USERHOOK_50HZLOOP
+AA_Flytouav_AT32Serial *flytouav_AT32Serial;
+uint8_t isinit = 0;
 void Copter::userhook_50Hz()
 {
+    float temp;
     // put your 50Hz code here
+    if(isinit == 0)
+    {
+        isinit = 1;
+        flytouav_AT32Serial = new AA_Flytouav_AT32Serial();
+        flytouav_AT32Serial->init();
+    }else
+    {
+        flytouav_AT32Serial->get_airspeed(temp);
+    }
 }
 #endif
 

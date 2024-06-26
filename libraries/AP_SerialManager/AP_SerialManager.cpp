@@ -555,6 +555,14 @@ void AP_SerialManager::init()
                     uart->set_flow_control(AP_HAL::UARTDriver::FLOW_CONTROL_DISABLE);
                     break;
 
+                case SerialProtocol_AT32:
+                    state[i].baud.set_default(AP_AT32_BAUD);
+                    uart->begin(state[i].baudrate(),
+                                         AP_AT32_BUFSIZE_RX,
+                                         AP_AT32_BUFSIZE_TX);
+                    uart->set_flow_control(AP_HAL::UARTDriver::FLOW_CONTROL_DISABLE);
+                    break;
+
                 case SerialProtocol_Generator:
                     break;
 #if HAL_MSP_ENABLED                    
