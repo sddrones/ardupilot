@@ -182,6 +182,7 @@
 class Copter : public AP_Vehicle {
 public:
     friend class AA_Flytouav_AT32Serial;
+    friend class AP_Arming;
     friend class GCS_MAVLINK_Copter;
     friend class GCS_Copter;
     friend class AP_Rally_Copter;

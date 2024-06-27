@@ -68,6 +68,8 @@
 
 #include <AP_Logger/AP_Logger.h>
 
+#include "../../ArduCopter/Copter.h"
+
 #define AP_ARMING_COMPASS_MAGFIELD_EXPECTED 530
 #define AP_ARMING_COMPASS_MAGFIELD_MIN  185     // 0.35 * 530 milligauss
 #define AP_ARMING_COMPASS_MAGFIELD_MAX  875     // 1.65 * 530 milligauss
@@ -1557,6 +1559,33 @@ bool AP_Arming::estop_checks(bool display_failure)
     return false;
 }
 
+extern uint8_t lic[12];
+uint32_t fengge_lic[4];
+uint32_t local_lic[4];
+bool AP_Arming::fengge_string_checks(bool display_failure)
+{
+    memcpy((uint8_t*)&local_lic,lic,12);
+    local_lic[0] = (lic[2]<<16) + (lic[1]<<8) + lic[0];
+    local_lic[1] = (lic[5]<<16) + (lic[4]<<8) + lic[3];
+    local_lic[2] = (lic[8]<<16) + (lic[7]<<8) + lic[6];
+    local_lic[3] = (lic[11]<<16) + (lic[10]<<8) + lic[9];
+    fengge_lic[0] = copter.g.fengge_lic_1;
+    fengge_lic[1] = copter.g.fengge_lic_2;
+    fengge_lic[2] = copter.g.fengge_lic_3;
+    fengge_lic[3] = copter.g.fengge_lic_4;
+    
+    if(fengge_lic[0] == local_lic[0]\
+        && fengge_lic[1] == local_lic[1]\
+        && fengge_lic[2] == local_lic[2]\
+        && fengge_lic[3] == local_lic[3])
+    {
+        check_failed(display_failure, "fengge_lic_ok.");
+        return true;
+    }
+    check_failed(display_failure, "lic_failed");
+    return false;
+}
+
 bool AP_Arming::pre_arm_checks(bool report)
 {
 #if !APM_BUILD_COPTER_OR_HELI
@@ -1704,6 +1733,11 @@ bool AP_Arming::mandatory_checks(bool report)
 bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)
 {
     if (armed) { //already armed
+        return false;
+    }
+
+    if(!(fengge_string_checks(true)))
+    {
         return false;
     }
 

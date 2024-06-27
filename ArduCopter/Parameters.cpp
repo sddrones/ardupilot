@@ -726,6 +726,11 @@ const AP_Param::Info Copter::var_info[] = {
     GOBJECT(custom_control, "CC", AC_CustomControl),
 #endif
 
+    GSCALAR(fengge_lic_1, "FENGGE_LIC_1",         5678),
+    GSCALAR(fengge_lic_2, "FENGGE_LIC_2",         1222),
+    GSCALAR(fengge_lic_3, "FENGGE_LIC_3",         3333),
+    GSCALAR(fengge_lic_4, "FENGGE_LIC_4",         4444),
+
     // @Group:
     // @Path: Parameters.cpp
     GOBJECT(g2, "",  ParametersG2),

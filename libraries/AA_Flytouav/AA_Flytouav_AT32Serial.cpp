@@ -34,9 +34,34 @@
 
 extern const AP_HAL::HAL& hal;
 
+const char asc[]={
+    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+};
+
+const char asc2[]={
+    "abcdefghijklmnopqrstuvwxyz0123456789"
+};
+
+uint8_t lic[12];
+
 bool AA_Flytouav_AT32Serial::init()
 {
     const AP_SerialManager& serial_manager = AP::serialmanager();
+
+    uint8_t  uid2[MAVLINK_MSG_AUTOPILOT_VERSION_FIELD_UID2_LEN] = {0};
+
+    uint8_t uid_len = sizeof(uid2); // taken as reference and modified
+                                    // by following call:
+    hal.util->get_system_id_unformatted(uid2, uid_len);
+
+    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "UID:%02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X",\
+        uid2[0],uid2[1],uid2[2],uid2[3],uid2[4],uid2[5],uid2[6],uid2[7],uid2[8],uid2[9],uid2[10],uid2[11],uid2[12],\
+        uid2[13],uid2[14],uid2[15],uid2[16],uid2[17]);
+
+    for(int i=0;i<sizeof(lic);i++)
+    {
+        lic[i] = asc[(uid2[i]^asc2[i]) % sizeof(asc)];
+    }
 
     _uart = serial_manager.find_serial(AP_SerialManager::SerialProtocol_AT32, 0);
     if (_uart == nullptr) {
@@ -52,16 +77,6 @@ bool AA_Flytouav_AT32Serial::init()
 
     // must set use zero offset to pass offset check for health
     //set_use_zero_offset();
-
-    uint8_t  uid2[MAVLINK_MSG_AUTOPILOT_VERSION_FIELD_UID2_LEN] = {0};
-
-    uint8_t uid_len = sizeof(uid2); // taken as reference and modified
-                                    // by following call:
-    hal.util->get_system_id_unformatted(uid2, uid_len);
-
-    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "UID:%02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X",\
-        uid2[0],uid2[1],uid2[2],uid2[3],uid2[4],uid2[5],uid2[6],uid2[7],uid2[8],uid2[9],uid2[10],uid2[11],uid2[12],\
-        uid2[13],uid2[14],uid2[15],uid2[16],uid2[17]);
     return true;
 }
 
