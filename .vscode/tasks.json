@@ -1,0 +1,75 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+		{
+            "label": "configure_debug",
+            "type": "shell",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf configure -g --board fengge405",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "configure_debug_bootloader",
+            "type": "shell",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf configure -g --board fengge405 --bootloader",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "compile_bootloader",
+            "type": "shell",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf bootloader",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "compile_copter",
+            "type": "shell",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf copter",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "clean",
+            "type": "shell",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf clean",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

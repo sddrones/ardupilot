@@ -1,0 +1,18 @@
+{
+    // Use IntelliSense to learn about related attributes. 
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "cortex-debug",
+            "request": "launch",
+            "name": "Debug with J-Link",
+            "cwd": "${workspaceFolder}",
+            "executable": "./build/fengge405/bin/arducopter",
+            "servertype": "jlink",
+            "device": "STM32F405RG",
+            "interface": "swd"
+          }
+    ]
+}
