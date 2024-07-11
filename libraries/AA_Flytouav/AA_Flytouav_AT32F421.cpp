@@ -55,7 +55,7 @@ AA_Flytouav_AT32F421 *AA_Flytouav_AT32F421::probe(AP_HAL::OwnPtr<AP_HAL::Device>
     if (!dev) {
         return nullptr;
     }
-    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Flytouav_AT32F421::probe");
+    //GCS_SEND_TEXT(MAV_SEVERITY_INFO, "AT32F421::probe");
     AA_Flytouav_AT32F421 *sensor = new AA_Flytouav_AT32F421(std::move(dev));
     if (!sensor || !sensor->_init()) {
         delete sensor;
@@ -144,7 +144,7 @@ void AA_Flytouav_AT32F421::_timer(void)
     if(hal.rcin->read(6) != old_rc7)
     {
         old_rc7 = hal.rcin->read(6);
-        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "\nAT32F421 RC7=%d\n",old_rc7);
+        GCS_SEND_TEXT(MAV_SEVERITY_INFO, "\nRC7=%d\n",old_rc7);
         if(old_rc7 >= 1600)
         {
             video_sw = 2;

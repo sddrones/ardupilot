@@ -29,6 +29,7 @@
 #include <AP_SerialManager/AP_SerialManager.h>
 
 #include <GCS_MAVLink/GCS.h>
+#include <AP_HAL_ChibiOS/hwdef/common/flash.h>
 
 #define TIMEOUT_MS 2000
 
@@ -54,9 +55,9 @@ bool AA_Flytouav_AT32Serial::init()
                                     // by following call:
     hal.util->get_system_id_unformatted(uid2, uid_len);
 
-    GCS_SEND_TEXT(MAV_SEVERITY_INFO, "UID:%02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X",\
+    /*GCS_SEND_TEXT(MAV_SEVERITY_INFO, "UID:%02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X",\
         uid2[0],uid2[1],uid2[2],uid2[3],uid2[4],uid2[5],uid2[6],uid2[7],uid2[8],uid2[9],uid2[10],uid2[11],uid2[12],\
-        uid2[13],uid2[14],uid2[15],uid2[16],uid2[17]);
+        uid2[13],uid2[14],uid2[15],uid2[16],uid2[17]);*/
 
     for(int i=0;i<sizeof(lic);i++)
     {
@@ -67,6 +68,8 @@ bool AA_Flytouav_AT32Serial::init()
     if (_uart == nullptr) {
         return false;
     }
+
+    memset((uint8_t *)&crc_pack,0,sizeof(crc_pack));
 
     //set_bus_id(AP_HAL::Device::make_bus_id(AP_HAL::Device::BUS_TYPE_SERIAL,0,0,0));
 
@@ -105,6 +108,57 @@ uint8_t AA_Flytouav_AT32Serial::crc8(uint8_t *data, uint8_t length)
     return crc;
 }
 
+int uint8_to_hex(uint8_t *p,uint8_t *data,uint8_t len)
+{
+    int i;
+    for(i=0; i<len; i++)
+    {
+        *p = (*data >> 4);
+        if(*p > 9)
+        {
+            *p = *p-10 + 'A';
+        }else
+        {
+            *p += '0';
+        }
+        p++;
+        *p = *data & 0x0f;
+        if(*p > 9)
+        {
+            *p = *p-10 + 'A';
+        }else
+        {
+            *p += '0';
+        }
+        p++;
+        data++;
+    }
+    return 0;
+}
+
+int32_t find_license32(uint32_t start,uint16_t struct_len,uint16_t cnt)
+{
+    uint32_t i,j;
+    uint32_t *p=(uint32_t *)start;
+    for(i=start;i<start+struct_len*cnt;i+=struct_len)
+    {
+        for(j=0;j<struct_len;j+=4)
+        {
+            if(*p != 0xffffffff)
+            {
+                continue;
+            }
+        }
+        if(j >= struct_len)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int32_t offset = 0;
+int strcmp(uint8_t *p);
 // read the from the sensor
 bool AA_Flytouav_AT32Serial::get_airspeed(float &airspeed)
 {
@@ -119,12 +173,54 @@ bool AA_Flytouav_AT32Serial::get_airspeed(float &airspeed)
     if(nbytes > 0)
     {
         GCS_SEND_TEXT(MAV_SEVERITY_INFO, "uart_rx:%d",nbytes);
-        _uart->write("receiver ok!");
+        _uart->write("receiver ok!\r\n");
+        crc_pack.len += nbytes;
     }else
     {
         if(rx_index < sizeof(crc_pack.data) && rx_index > 0)
         {
-            _uart->write("receiver pack ok!");
+            char printbuf[64]={"receiver pack ok!len="};
+            uint8_t uid[MAVLINK_MSG_AUTOPILOT_VERSION_FIELD_UID2_LEN];
+            uint8_t uid_len = sizeof(uid);
+            if(strcmp(crc_pack.data) >= 0 && crc_pack.len == 12)
+            {
+                stm32_flash_write(0x08008000-16, crc_pack.data, 12);
+            }
+            printbuf[21] = crc_pack.len%1000/100 + '0';
+            printbuf[22] = crc_pack.len%100/10 + '0';
+            printbuf[23] = crc_pack.len%10 + '0';
+            printbuf[24] = ' ';
+            uint8_to_hex((uint8_t *)printbuf+25,(uint8_t*)(0x08008000-16),12);
+            printbuf[49] = '\r';
+            printbuf[50] = '\n';
+            printbuf[51] = '\0';
+            _uart->write(printbuf);
+
+            printbuf[0] = 'u';
+            printbuf[1] = 'i';
+            printbuf[2] = 'd';
+            printbuf[3] = ':';
+            hal.util->get_system_id_unformatted(uid, uid_len);
+            uint8_to_hex((uint8_t *)printbuf+10,uid,1);
+            uint8_to_hex((uint8_t *)printbuf+8,uid+1,1);
+            uint8_to_hex((uint8_t *)printbuf+6,uid+2,1);
+            uint8_to_hex((uint8_t *)printbuf+4,uid+3,1);
+            printbuf[12] = ' ';
+            uint8_to_hex((uint8_t *)printbuf+19,uid+4,1);
+            uint8_to_hex((uint8_t *)printbuf+17,uid+5,1);
+            uint8_to_hex((uint8_t *)printbuf+15,uid+6,1);
+            uint8_to_hex((uint8_t *)printbuf+13,uid+7,1);
+            printbuf[21] = ' ';
+            uint8_to_hex((uint8_t *)printbuf+28,uid+8,1);
+            uint8_to_hex((uint8_t *)printbuf+26,uid+9,1);
+            uint8_to_hex((uint8_t *)printbuf+24,uid+10,1);
+            uint8_to_hex((uint8_t *)printbuf+22,uid+11,1);
+            printbuf[30] = '\r';
+            printbuf[31] = '\n';
+            printbuf[32] = '\0';
+            _uart->write(printbuf);
+
+            crc_pack.len = 0;
         }
         rx_index = 0;
     }

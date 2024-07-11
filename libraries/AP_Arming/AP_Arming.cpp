@@ -1560,29 +1560,30 @@ bool AP_Arming::estop_checks(bool display_failure)
 }
 
 extern uint8_t lic[12];
-uint32_t fengge_lic[4];
-uint32_t local_lic[4];
-bool AP_Arming::fengge_string_checks(bool display_failure)
+int strcmp(uint8_t *p)
 {
-    memcpy((uint8_t*)&local_lic,lic,12);
-    local_lic[0] = (lic[2]<<16) + (lic[1]<<8) + lic[0];
-    local_lic[1] = (lic[5]<<16) + (lic[4]<<8) + lic[3];
-    local_lic[2] = (lic[8]<<16) + (lic[7]<<8) + lic[6];
-    local_lic[3] = (lic[11]<<16) + (lic[10]<<8) + lic[9];
-    fengge_lic[0] = copter.g.fengge_lic_1;
-    fengge_lic[1] = copter.g.fengge_lic_2;
-    fengge_lic[2] = copter.g.fengge_lic_3;
-    fengge_lic[3] = copter.g.fengge_lic_4;
-    
-    if(fengge_lic[0] == local_lic[0]\
-        && fengge_lic[1] == local_lic[1]\
-        && fengge_lic[2] == local_lic[2]\
-        && fengge_lic[3] == local_lic[3])
+    int i;
+    uint8_t *plic = lic;
+    for(i=0;i<12;i++)
     {
-        check_failed(display_failure, "fengge_lic_ok.");
+        if(*plic != *p)
+        {
+            return -1;
+        }
+        plic++;
+        p++;
+    }
+    return 0;
+}
+
+bool AP_Arming::fengge_string_checks(bool display_failure)
+{   
+    if(strcmp((uint8_t*)(0x08008000-16)) >= 0)
+    {
+        check_failed(display_failure, "ok");
         return true;
     }
-    check_failed(display_failure, "lic_failed");
+    check_failed(display_failure, "err");
     return false;
 }
 
