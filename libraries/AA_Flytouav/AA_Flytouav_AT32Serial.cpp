@@ -45,6 +45,20 @@ const char asc2[]={
 
 uint8_t lic[12];
 
+// Function: shift the whole array right by N positions
+void rightShiftAndFill(uint8_t buf[], int n) {
+    int i, j;
+    uint8_t temp;
+
+    for (i = 0; i < n; i++) {
+        temp = buf[11];
+        for (j = 11; j > 0; j--) {
+            buf[j] = buf[j - 1];
+        }
+        buf[0] = temp;
+    }
+}
+
 bool AA_Flytouav_AT32Serial::init()
 {
     const AP_SerialManager& serial_manager = AP::serialmanager();
@@ -62,6 +76,11 @@ bool AA_Flytouav_AT32Serial::init()
     for(int i=0;i<sizeof(lic);i++)
     {
         lic[i] = asc[(uid2[i]^asc2[i]) % sizeof(asc)];
+    }
+    rightShiftAndFill(lic, crc8(lic, 12));
+    for (int i = 0; i < 12; i++)
+    {
+        lic[i] = asc[(lic[i] ^ asc2[i]) % sizeof(asc)];
     }
 
     _uart = serial_manager.find_serial(AP_SerialManager::SerialProtocol_AT32, 0);
