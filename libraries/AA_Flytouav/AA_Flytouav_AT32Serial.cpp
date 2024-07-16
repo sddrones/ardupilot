@@ -75,12 +75,12 @@ bool AA_Flytouav_AT32Serial::init()
 
     for(int i=0;i<sizeof(lic);i++)
     {
-        lic[i] = asc[(uid2[i]^asc2[i]) % sizeof(asc)];
+        lic[i] = asc[(uid2[i]^asc2[i]) % (sizeof(asc)-1)];
     }
     rightShiftAndFill(lic, crc8(lic, 12));
     for (int i = 0; i < 12; i++)
     {
-        lic[i] = asc[(lic[i] ^ asc2[i]) % sizeof(asc)];
+        lic[i] = asc[(lic[i] ^ asc2[i]) % (sizeof(asc)-1)];
     }
 
     _uart = serial_manager.find_serial(AP_SerialManager::SerialProtocol_AT32, 0);
