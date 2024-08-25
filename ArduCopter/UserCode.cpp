@@ -18,18 +18,70 @@ void Copter::userhook_FastLoop()
 #ifdef USERHOOK_50HZLOOP
 AA_Flytouav_AT32Serial *flytouav_AT32Serial;
 uint8_t isinit = 0;
+uint16_t cnt_50hz = 0;
+
+void ws2812_1bit(uint32_t hh,uint32_t ll)
+{
+    uint32_t h,l;
+	uint32_t *GPIOB_BSRR = (uint32_t *)(0x40000000UL + 0X20000L + 0X400L + 4*6);
+    for(h=hh;h>0;h--)
+    {
+        *GPIOB_BSRR = 1L<<2;
+        //hal.gpio->write(2,1);
+    }
+    
+    for(l=ll;l>0;l--)
+    {
+        *GPIOB_BSRR = (1L<<2) << 16;
+        //hal.gpio->write(2,0);
+    }
+}
+
+//Warning: this function disables interrupts for about 30 us
+void ws2812(uint32_t rgb)
+{
+	int i=0;
+    hal.scheduler->disable_interrupts_save();
+	for(i=0;i<24;i++)
+	{
+		if(rgb & 1L<<23)
+		{
+			ws2812_1bit(16,8);//1
+		}else
+		{
+			ws2812_1bit(8,16);//0
+		}
+		rgb<<=1;
+	}
+    hal.scheduler->restore_interrupts(nullptr);
+}
+
 void Copter::userhook_50Hz()
 {
     float temp;
+    static uint8_t ws2812_sw = 0;
     // put your 50Hz code here
     if(isinit == 0)
     {
         isinit = 1;
         flytouav_AT32Serial = new AA_Flytouav_AT32Serial();
         flytouav_AT32Serial->init();
+        hal.gpio->pinMode(1,HAL_GPIO_OUTPUT);
     }else
     {
         flytouav_AT32Serial->get_airspeed(temp);
+        if(cnt_50hz++ >= 50)
+        {
+            cnt_50hz = 0;
+            switch(ws2812_sw)
+            {
+                default:
+                case 1:ws2812(255L<<16);break;//green
+                case 0:ws2812(255L<<8);break;//red
+                case 2:ws2812(255L<<0);break;//blue
+            }
+            ws2812_sw = (ws2812_sw+1) % 3;
+        }
     }
 }
 #endif

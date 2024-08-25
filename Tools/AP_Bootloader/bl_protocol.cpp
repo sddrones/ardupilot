@@ -225,13 +225,8 @@ do_jump(uint32_t stacktop, uint32_t entrypoint)
     SCB_DisableDCache();
     SCB_DisableICache();
 #endif
-    uint32_t control = 0;
 
     chSysLock();    
-
-    asm volatile (
-        "MSR control, %0" 
-        : : "r" (control) );
 
     // we set sp as well as msp to avoid an issue with loading NuttX
     asm volatile(
