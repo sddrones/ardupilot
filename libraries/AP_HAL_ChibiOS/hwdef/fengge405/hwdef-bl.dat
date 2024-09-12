@@ -21,6 +21,8 @@ PC13 LED_BOOTLOADER OUTPUT LOW
 # PC14 LED_ACTIVITY  OUTPUT LOW
 define HAL_LED_ON 0
 
+PA2 BAT_OUT_EN OUTPUT LOW
+
 # the location where the bootloader will put the firmware
 FLASH_BOOTLOADER_LOAD_KB 64
 
