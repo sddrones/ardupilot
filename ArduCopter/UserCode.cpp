@@ -60,6 +60,11 @@ void Copter::userhook_50Hz()
 {
     float temp;
     static uint8_t ws2812_sw = 0;
+    AP_HAL::CANFrame canframe;
+    const AP_HAL::CANFrame *canframe_tx = NULL;
+    AP_HAL::CANIface::CanIOFlags canioflag;
+    uint64_t time;
+    
     // put your 50Hz code here
     if(isinit == 0)
     {
@@ -81,6 +86,16 @@ void Copter::userhook_50Hz()
                 case 2:ws2812(255L<<0);break;//blue
             }
             ws2812_sw = (ws2812_sw+1) % 3;
+        }
+    }
+    bool read_sel,write_sel;
+    hal.can[0]->select(read_sel,write_sel,canframe_tx,0);//wait 0
+    if(read_sel)
+    {
+        if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
+        {
+            cnt_50hz = 0;
+            ws2812(255L<<16);
         }
     }
 }
