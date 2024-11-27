@@ -35,6 +35,7 @@
 
 // Application dependencies
 #include <AA_Flytouav/AA_Flytouav_AT32Serial.h>
+#include <AA_Flytouav/AA_Flytouav_Temperature.h>
 #include <AP_Logger/AP_Logger.h>            // ArduPilot Mega Flash Memory Library
 #include <AP_Math/AP_Math.h>                // ArduPilot Mega Vector/Matrix math Library
 #include <AP_AccelCal/AP_AccelCal.h>        // interface and maths for accelerometer calibration

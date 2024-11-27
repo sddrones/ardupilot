@@ -17,6 +17,7 @@ void Copter::userhook_FastLoop()
 
 #ifdef USERHOOK_50HZLOOP
 AA_Flytouav_AT32Serial *flytouav_AT32Serial;
+AA_Flytouav_Temperature *flytouav_Temperature;
 uint8_t isinit = 0;
 uint16_t cnt_50hz = 0;
 
@@ -60,10 +61,10 @@ void Copter::userhook_50Hz()
 {
     float temp;
     static uint8_t ws2812_sw = 0;
-    AP_HAL::CANFrame canframe;
-    const AP_HAL::CANFrame *canframe_tx = NULL;
-    AP_HAL::CANIface::CanIOFlags canioflag;
-    uint64_t time;
+    // AP_HAL::CANFrame canframe;
+    // const AP_HAL::CANFrame *canframe_tx = NULL;
+    // AP_HAL::CANIface::CanIOFlags canioflag;
+    // uint64_t time;
     
     // put your 50Hz code here
     if(isinit == 0)
@@ -71,7 +72,13 @@ void Copter::userhook_50Hz()
         isinit = 1;
         flytouav_AT32Serial = new AA_Flytouav_AT32Serial();
         flytouav_AT32Serial->init();
-        hal.gpio->pinMode(1,HAL_GPIO_OUTPUT);
+        //hal.gpio->pinMode(1,HAL_GPIO_OUTPUT);
+        float temperature,P,I,D;
+        temperature = copter.g.Temperature_Ctrl_target_temperature;
+        P = (float)copter.g.Temperature_Ctrl_P/1000;
+        I = (float)copter.g.Temperature_Ctrl_I/1000;
+        D = (float)copter.g.Temperature_Ctrl_D/1000;
+        flytouav_Temperature = new AA_Flytouav_Temperature(temperature,P,I,D);
     }else
     {
         flytouav_AT32Serial->get_airspeed(temp);
@@ -87,17 +94,18 @@ void Copter::userhook_50Hz()
             }
             ws2812_sw = (ws2812_sw+1) % 3;
         }
+        flytouav_Temperature->Period_callback();
     }
-    bool read_sel,write_sel;
-    hal.can[0]->select(read_sel,write_sel,canframe_tx,0);//wait 0
-    if(read_sel)
-    {
-        if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
-        {
-            cnt_50hz = 0;
-            ws2812(255L<<16);
-        }
-    }
+    // bool read_sel,write_sel;
+    // hal.can[0]->select(read_sel,write_sel,canframe_tx,0);//wait 0
+    // if(read_sel)
+    // {
+    //     if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
+    //     {
+    //         cnt_50hz = 0;
+    //         ws2812(255L<<16);
+    //     }
+    // }
 }
 #endif
 

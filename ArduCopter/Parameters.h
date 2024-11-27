@@ -386,11 +386,10 @@ public:
         k_param_throw_altitude_min,
         k_param_throw_altitude_max,
 
-        // k_param_fengge_lic_1,
-        // k_param_fengge_lic_2,
-        // k_param_fengge_lic_3,
-        // k_param_fengge_lic_4,
-        // k_param_fengge_lic_5,
+        k_param_Temperature_Ctrl_target_temperature,
+        k_param_Temperature_Ctrl_P,
+        k_param_Temperature_Ctrl_I,
+        k_param_Temperature_Ctrl_D,
 
         // the k_param_* space is 9-bits in size
         // 511: reserved
@@ -488,10 +487,10 @@ public:
     AP_Int8                 acro_trainer;
 #endif
 
-    // AP_Int32 fengge_lic_1;
-    // AP_Int32 fengge_lic_2;
-    // AP_Int32 fengge_lic_3;
-    // AP_Int32 fengge_lic_4;
+    AP_Int32 Temperature_Ctrl_target_temperature;
+    AP_Int32 Temperature_Ctrl_P;
+    AP_Int32 Temperature_Ctrl_I;
+    AP_Int32 Temperature_Ctrl_D;
     // Note: keep initializers here in the same order as they are declared
     // above.
     Parameters()
