@@ -17,7 +17,7 @@ SOURCE_EXTS = [
 ]
 
 COMMON_VEHICLE_DEPENDENT_LIBRARIES = [
-    'AA_Flytouav',
+    'AA_Redsun',
     'AP_Airspeed',
     'AP_AccelCal',
     'AP_ADC',

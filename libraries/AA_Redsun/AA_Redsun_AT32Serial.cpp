@@ -18,9 +18,9 @@
  *   https://gpsd.gitlab.io/gpsd/NMEA.html#_mtw_mean_temperature_of_water
  */
 
-#include "AA_Flytouav_AT32Serial.h"
+#include "AA_Redsun_AT32Serial.h"
 
-#if 1//AA_Flytouav_ST32Serial_ENABLED
+#if 1//AA_Redsun_ST32Serial_ENABLED
 
 #include <AP_Vehicle/AP_Vehicle_Type.h>
 #if 1//APM_BUILD_TYPE(APM_BUILD_Rover) || APM_BUILD_TYPE(APM_BUILD_ArduSub) 
@@ -59,7 +59,7 @@ void rightShiftAndFill(uint8_t buf[], int n) {
     }
 }
 
-bool AA_Flytouav_AT32Serial::init()
+bool AA_Redsun_AT32Serial::init()
 {
     const AP_SerialManager& serial_manager = AP::serialmanager();
 
@@ -102,7 +102,7 @@ bool AA_Flytouav_AT32Serial::init()
     return true;
 }
 
-uint8_t AA_Flytouav_AT32Serial::crc8(uint8_t *data, uint8_t length)
+uint8_t AA_Redsun_AT32Serial::crc8(uint8_t *data, uint8_t length)
 {
     /******************************************************************************
  * Name:    CRC-8               x8+x2+x+1
@@ -179,7 +179,7 @@ int32_t find_license32(uint32_t start,uint16_t struct_len,uint16_t cnt)
 int32_t offset = 0;
 int strcmp(uint8_t *p);
 // read the from the sensor
-bool AA_Flytouav_AT32Serial::get_airspeed(float &airspeed)
+bool AA_Redsun_AT32Serial::get_airspeed(float &airspeed)
 {
     if (_uart == nullptr) {
         return false;
@@ -262,7 +262,7 @@ bool AA_Flytouav_AT32Serial::get_airspeed(float &airspeed)
 
 // add a single character to the buffer and attempt to decode
 // returns true if a complete sentence was successfully decoded
-bool AA_Flytouav_AT32Serial::decode(char c)
+bool AA_Redsun_AT32Serial::decode(char c)
 {
     switch (c) {
     case ',':
@@ -310,7 +310,7 @@ bool AA_Flytouav_AT32Serial::decode(char c)
 
 // decode the most recently consumed term
 // returns true if new sentence has just passed checksum test and is validated
-bool AA_Flytouav_AT32Serial::decode_latest_term()
+bool AA_Redsun_AT32Serial::decode_latest_term()
 {
     // handle the last term in a message
     if (_term_is_checksum) {
@@ -361,4 +361,4 @@ bool AA_Flytouav_AT32Serial::decode_latest_term()
 
 #endif  // APM_BUILD_TYPE(APM_BUILD_Rover) || APM_BUILD_TYPE(APM_BUILD_ArduSub) 
 
-#endif  // AA_Flytouav_ST32Serial_ENABLED
+#endif  // AA_Redsun_ST32Serial_ENABLED

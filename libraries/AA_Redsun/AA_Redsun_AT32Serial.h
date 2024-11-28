@@ -2,7 +2,7 @@
 
 //#include "AP_Airspeed_config.h"
 
-#if 1//AA_Flytouav_ST32Serial_ENABLED
+#if 1//AA_Redsun_ST32Serial_ENABLED
 
 //#include "AP_Airspeed_Backend.h"
 #include <AP_HAL/AP_HAL.h>
@@ -17,7 +17,7 @@ typedef struct{
 	uint8_t data[250];
 }CRC_PACK;
 
-class AA_Flytouav_AT32Serial
+class AA_Redsun_AT32Serial
 {
 public:
 
@@ -78,4 +78,4 @@ private:
     uint32_t _last_update_ms;
 };
 
-#endif  // AA_Flytouav_ST32Serial_ENABLED
+#endif  // AA_Redsun_ST32Serial_ENABLED

@@ -54,7 +54,7 @@ void Copter::init_ardupilot()
     // setup telem slots with serial ports
     gcs().setup_uarts();
 
-    flytouav_AT32F421 = AA_Flytouav_AT32F421::probe(std::move(GET_I2C_DEVICE(HAL_FLYTOUAV_AT32F421_BUS, HAL_FLYTOUAV_AT32F421_I2C_ADDR)));
+    redsun_AT32F421 = AA_Redsun_AT32F421::probe(std::move(GET_I2C_DEVICE(HAL_REDSUN_AT32F421_BUS, HAL_REDSUN_AT32F421_I2C_ADDR)));
 
 #if OSD_ENABLED == ENABLED
     osd.init();

@@ -8,7 +8,7 @@
 
 #include <AP_HAL/Semaphores.h>
 
-class AA_Flytouav_Temperature
+class AA_Redsun_Temperature
 {
 private:
     /* data */
@@ -24,9 +24,9 @@ private:
 public:
     float SetTemperature;//Set temperature
     void Sim_PWM_out(uint8_t dutycycle);
-    AA_Flytouav_Temperature(float temp,float p,float i,float d);
+    AA_Redsun_Temperature(float temp,float p,float i,float d);
     int Period_callback();
-    ~AA_Flytouav_Temperature();
+    ~AA_Redsun_Temperature();
 };
 
 

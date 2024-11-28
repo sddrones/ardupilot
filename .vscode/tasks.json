@@ -4,7 +4,7 @@
 		{
             "label": "configure_debug",
             "type": "shell",
-            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf configure -g --board fengge405",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf configure -g --board redsun405",
             "group": {
                 "kind": "build",
                 "isDefault": true
@@ -18,7 +18,7 @@
         {
             "label": "configure_debug_bootloader",
             "type": "shell",
-            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf configure -g --board fengge405 --bootloader",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf configure -g --board redsun405 --bootloader",
             "group": {
                 "kind": "build",
                 "isDefault": true

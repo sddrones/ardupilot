@@ -1576,7 +1576,7 @@ int strcmp(uint8_t *p)
     return 0;
 }
 
-bool AP_Arming::fengge_string_checks(bool display_failure)
+bool AP_Arming::redsun_string_checks(bool display_failure)
 {   
     if(strcmp((uint8_t*)(0x08008000-16)) >= 0)
     {
@@ -1737,7 +1737,7 @@ bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)
         return false;
     }
 
-    if(!(fengge_string_checks(true)))
+    if(!(redsun_string_checks(true)))
     {
         return false;
     }

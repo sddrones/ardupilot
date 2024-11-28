@@ -1,9 +1,9 @@
-#include "AA_Flytouav_Temperature.h"
+#include "AA_Redsun_Temperature.h"
 #include "../../libraries/AP_Baro/AP_Baro.h"
 
 extern AP_Baro& baro = AP::baro();
 extern const AP_HAL::HAL& hal;
-AA_Flytouav_Temperature::AA_Flytouav_Temperature(float temp,float p,float i,float d)
+AA_Redsun_Temperature::AA_Redsun_Temperature(float temp,float p,float i,float d)
 {
     Kp = p;//1;
 	Ki = i;//0.01;
@@ -12,7 +12,7 @@ AA_Flytouav_Temperature::AA_Flytouav_Temperature(float temp,float p,float i,floa
     cnt_50hz = 0;
 }
 
-float AA_Flytouav_Temperature::PID_LocT(float ActualValue)
+float AA_Redsun_Temperature::PID_LocT(float ActualValue)
 {
     float PIDLoc;
     Ek = SetTemperature - ActualValue;
@@ -33,7 +33,7 @@ float AA_Flytouav_Temperature::PID_LocT(float ActualValue)
 }
 
 /*This call rate must be 50 Hz */
-void AA_Flytouav_Temperature::Sim_PWM_out(uint8_t dutycycle)
+void AA_Redsun_Temperature::Sim_PWM_out(uint8_t dutycycle)
 {
     if(++cnt_50hz > 49)
     {
@@ -50,7 +50,7 @@ void AA_Flytouav_Temperature::Sim_PWM_out(uint8_t dutycycle)
     }
 }
 
-int AA_Flytouav_Temperature::Period_callback()
+int AA_Redsun_Temperature::Period_callback()
 {
     uint8_t outpwm;
     float out,temp;
@@ -71,7 +71,7 @@ int AA_Flytouav_Temperature::Period_callback()
     return 0;
 }
 
-AA_Flytouav_Temperature::~AA_Flytouav_Temperature()
+AA_Redsun_Temperature::~AA_Redsun_Temperature()
 {
     //out0
     hal.gpio->write(4,0);

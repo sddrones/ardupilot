@@ -16,8 +16,8 @@ void Copter::userhook_FastLoop()
 #endif
 
 #ifdef USERHOOK_50HZLOOP
-AA_Flytouav_AT32Serial *flytouav_AT32Serial;
-AA_Flytouav_Temperature *flytouav_Temperature;
+AA_Redsun_AT32Serial *redsun_AT32Serial;
+AA_Redsun_Temperature *redsun_Temperature;
 uint8_t isinit = 0;
 uint16_t cnt_50hz = 0;
 
@@ -70,18 +70,18 @@ void Copter::userhook_50Hz()
     if(isinit == 0)
     {
         isinit = 1;
-        flytouav_AT32Serial = new AA_Flytouav_AT32Serial();
-        flytouav_AT32Serial->init();
+        redsun_AT32Serial = new AA_Redsun_AT32Serial();
+        redsun_AT32Serial->init();
         //hal.gpio->pinMode(1,HAL_GPIO_OUTPUT);
         float temperature,P,I,D;
         temperature = copter.g.Temperature_Ctrl_target_temperature;
         P = (float)copter.g.Temperature_Ctrl_P/1000;
         I = (float)copter.g.Temperature_Ctrl_I/1000;
         D = (float)copter.g.Temperature_Ctrl_D/1000;
-        flytouav_Temperature = new AA_Flytouav_Temperature(temperature,P,I,D);
+        redsun_Temperature = new AA_Redsun_Temperature(temperature,P,I,D);
     }else
     {
-        flytouav_AT32Serial->get_airspeed(temp);
+        redsun_AT32Serial->get_airspeed(temp);
         if(cnt_50hz++ >= 50)
         {
             cnt_50hz = 0;
@@ -94,7 +94,7 @@ void Copter::userhook_50Hz()
             }
             ws2812_sw = (ws2812_sw+1) % 3;
         }
-        flytouav_Temperature->Period_callback();
+        redsun_Temperature->Period_callback();
     }
     // bool read_sel,write_sel;
     // hal.can[0]->select(read_sel,write_sel,canframe_tx,0);//wait 0

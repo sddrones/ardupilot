@@ -9,8 +9,8 @@
             "request": "launch",
             "name": "Debug with J-Link",
             "cwd": "${workspaceFolder}",
-            "executable": "./build/fengge405/bin/arducopter",
-            //"executable": "./build/fengge405/bootloader/AP_Bootloader", this is not the most recently generated build
+            "executable": "./build/redsun405/bin/arducopter",
+            //"executable": "./build/redsun405/bootloader/AP_Bootloader", this is not the most recently generated build
             "servertype": "jlink",
             "device": "STM32F405RG",
             "interface": "swd"

@@ -12,7 +12,7 @@
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#include "AA_Flytouav_AT32F421.h"
+#include "AA_Redsun_AT32F421.h"
 #include <AP_HAL/AP_HAL.h>
 #include <Filter/Filter.h>
 
@@ -38,11 +38,11 @@ extern const AP_HAL::HAL &hal;
 #define AT32F421_VIDEO_SWITCH_REG              (0X07)
 #define AT32F421_CRC8_REG                      (0X08)
 
-AA_Flytouav_AT32F421::AA_Flytouav_AT32F421()
+AA_Redsun_AT32F421::AA_Redsun_AT32F421()
 {
 }
 
-AA_Flytouav_AT32F421::AA_Flytouav_AT32F421(AP_HAL::OwnPtr<AP_HAL::Device> dev)
+AA_Redsun_AT32F421::AA_Redsun_AT32F421(AP_HAL::OwnPtr<AP_HAL::Device> dev)
     : _dev(std::move(dev))
 {
     current_adc = 1000;
@@ -50,13 +50,13 @@ AA_Flytouav_AT32F421::AA_Flytouav_AT32F421(AP_HAL::OwnPtr<AP_HAL::Device> dev)
     temperature_adc = 1000;
 }
 
-AA_Flytouav_AT32F421 *AA_Flytouav_AT32F421::probe(AP_HAL::OwnPtr<AP_HAL::Device> dev)
+AA_Redsun_AT32F421 *AA_Redsun_AT32F421::probe(AP_HAL::OwnPtr<AP_HAL::Device> dev)
 {
     if (!dev) {
         return nullptr;
     }
     //GCS_SEND_TEXT(MAV_SEVERITY_INFO, "AT32F421::probe");
-    AA_Flytouav_AT32F421 *sensor = new AA_Flytouav_AT32F421(std::move(dev));
+    AA_Redsun_AT32F421 *sensor = new AA_Redsun_AT32F421(std::move(dev));
     if (!sensor || !sensor->_init()) {
         delete sensor;
         return nullptr;
@@ -65,12 +65,12 @@ AA_Flytouav_AT32F421 *AA_Flytouav_AT32F421::probe(AP_HAL::OwnPtr<AP_HAL::Device>
     return sensor;
 }
 
-void AA_Flytouav_AT32F421::init()
+void AA_Redsun_AT32F421::init()
 {
-    probe(std::move(hal.i2c_mgr->get_device(HAL_FLYTOUAV_AT32F421_BUS, HAL_FLYTOUAV_AT32F421_I2C_ADDR)));
+    probe(std::move(hal.i2c_mgr->get_device(HAL_REDSUN_AT32F421_BUS, HAL_REDSUN_AT32F421_I2C_ADDR)));
 }
 
-uint16_t AA_Flytouav_AT32F421::get_current_adc()
+uint16_t AA_Redsun_AT32F421::get_current_adc()
 {
     uint8_t buf[2];
     WITH_SEMAPHORE(_dev->get_semaphore());
@@ -82,7 +82,7 @@ uint16_t AA_Flytouav_AT32F421::get_current_adc()
     return current_adc;
 }
 
-uint16_t AA_Flytouav_AT32F421::get_volt_adc()
+uint16_t AA_Redsun_AT32F421::get_volt_adc()
 {
     uint8_t buf[2];
     WITH_SEMAPHORE(_dev->get_semaphore());
@@ -94,7 +94,7 @@ uint16_t AA_Flytouav_AT32F421::get_volt_adc()
     return volt_adc;
 }
 
-bool AA_Flytouav_AT32F421::_init()
+bool AA_Redsun_AT32F421::_init()
 {
     if (!_dev) {
         return false;
@@ -115,13 +115,13 @@ bool AA_Flytouav_AT32F421::_init()
     //_dev->setup_checked_registers(2, 20);
 
     // request 50Hz update
-    _dev->register_periodic_callback(20 * AP_USEC_PER_MSEC, FUNCTOR_BIND_MEMBER(&AA_Flytouav_AT32F421::_timer, void));
+    _dev->register_periodic_callback(20 * AP_USEC_PER_MSEC, FUNCTOR_BIND_MEMBER(&AA_Redsun_AT32F421::_timer, void));
 
     return true;
 }
 
 //  acumulate a new sensor reading
-void AA_Flytouav_AT32F421::_timer(void)
+void AA_Redsun_AT32F421::_timer(void)
 {
     static uint8_t video_sw = 0;
     static uint16_t old_rc7 = 0;
