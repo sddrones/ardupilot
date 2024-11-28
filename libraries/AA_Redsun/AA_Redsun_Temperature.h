@@ -21,6 +21,7 @@ private:
     float LocSum;                   //Accumulated integral position
     float PID_LocT(float ActualValue);
     uint16_t cnt_50hz;
+    uint8_t outpwm;
 public:
     float SetTemperature;//Set temperature
     void Sim_PWM_out(uint8_t dutycycle);

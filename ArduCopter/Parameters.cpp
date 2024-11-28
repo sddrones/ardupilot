@@ -727,9 +727,9 @@ const AP_Param::Info Copter::var_info[] = {
 #endif
 
     GSCALAR(Temperature_Ctrl_target_temperature, "temperature_set",         45),
-    GSCALAR(Temperature_Ctrl_P, "temperature_P",         1000),
-    GSCALAR(Temperature_Ctrl_I, "temperature_I",         10),
-    GSCALAR(Temperature_Ctrl_D, "temperature_D",         0),
+    GSCALAR(Temperature_Ctrl_P, "temperature_P",         20000),
+    GSCALAR(Temperature_Ctrl_I, "temperature_I",         1000),
+    GSCALAR(Temperature_Ctrl_D, "temperature_D",         1000),
 
     // @Group:
     // @Path: Parameters.cpp

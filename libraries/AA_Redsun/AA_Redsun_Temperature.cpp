@@ -10,6 +10,7 @@ AA_Redsun_Temperature::AA_Redsun_Temperature(float temp,float p,float i,float d)
 	Kd = d;//0;
     SetTemperature = temp;
     cnt_50hz = 0;
+    outpwm = 0;
 }
 
 float AA_Redsun_Temperature::PID_LocT(float ActualValue)
@@ -17,15 +18,15 @@ float AA_Redsun_Temperature::PID_LocT(float ActualValue)
     float PIDLoc;
     Ek = SetTemperature - ActualValue;
     LocSum += Ek;                         //Accumulated error
-    // if(LocSum > 5)
-    // {
-    //     LocSum = 5;
-    // }
-    // if(LocSum < -5)
-    // {
-    //     LocSum = -5;
-    // }
- 
+    if(LocSum > 50)//Limit accumulated error to within 5 degrees
+    {
+        LocSum = 50;
+    }
+    if(LocSum < -50)
+    {
+        LocSum = -50;
+    }
+ //PWM resolution is 50, control period is 1 second, start acting within 5 degrees:Kp:20 Ek:5 Ki:1 Kd:1
     PIDLoc = Kp * Ek + (Ki * LocSum) + Kd * (Ek - Ek1);
 
     Ek1 = Ek;  
@@ -52,21 +53,24 @@ void AA_Redsun_Temperature::Sim_PWM_out(uint8_t dutycycle)
 
 int AA_Redsun_Temperature::Period_callback()
 {
-    uint8_t outpwm;
     float out,temp;
-    temp = baro.get_temperature(0);
-    out = PID_LocT(temp);
-    if(out > 0)
-    {
-        if(out > 50)
+    if(cnt_50hz == 0)
+    {//Run once per second
+        temp = baro.get_temperature(0);
+        out = PID_LocT(temp);
+        if(out > 0)
         {
-            out = 50;
+            if(out > 50)
+            {
+                out = 50;
+            }
+            outpwm = (uint8_t)out;
+        }else
+        {
+            outpwm = 0;
         }
-        outpwm = (uint8_t)out;
-    }else
-    {
-        outpwm = 0;
     }
+   
     Sim_PWM_out(outpwm);
     return 0;
 }
