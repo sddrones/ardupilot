@@ -18,6 +18,7 @@ void Copter::userhook_FastLoop()
 #ifdef USERHOOK_50HZLOOP
 AA_Redsun_AT32Serial *redsun_AT32Serial;
 AA_Redsun_Temperature *redsun_Temperature;
+const AA_Redsun_Fence &redsun_fence = AP::redsun_fence();
 uint8_t isinit = 0;
 uint16_t cnt_50hz = 0;
 
@@ -61,10 +62,10 @@ void Copter::userhook_50Hz()
 {
     float temp;
     static uint8_t ws2812_sw = 0;
-    // AP_HAL::CANFrame canframe;
-    // const AP_HAL::CANFrame *canframe_tx = NULL;
-    // AP_HAL::CANIface::CanIOFlags canioflag;
-    // uint64_t time;
+    AP_HAL::CANFrame canframe;
+    const AP_HAL::CANFrame *canframe_tx = NULL;
+    AP_HAL::CANIface::CanIOFlags canioflag;
+    uint64_t time;
     
     // put your 50Hz code here
     if(isinit == 0)
@@ -79,6 +80,13 @@ void Copter::userhook_50Hz()
         I = (float)copter.g.Temperature_Ctrl_I/1000;
         D = (float)copter.g.Temperature_Ctrl_D/1000;
         redsun_Temperature = new AA_Redsun_Temperature(temperature,P,I,D);
+        if(redsun_fence.init() >= 0)
+        {
+            
+        }else
+        {
+           
+        }
     }else
     {
         redsun_AT32Serial->get_airspeed(temp);
@@ -96,16 +104,19 @@ void Copter::userhook_50Hz()
         }
         redsun_Temperature->Period_callback();
     }
-    // bool read_sel,write_sel;
-    // hal.can[0]->select(read_sel,write_sel,canframe_tx,0);//wait 0
-    // if(read_sel)
-    // {
-    //     if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
-    //     {
-    //         cnt_50hz = 0;
-    //         ws2812(255L<<16);
-    //     }
-    // }
+    if(hal.can[0] != nullptr)
+    {
+        bool read_sel,write_sel;
+        hal.can[0]->select(read_sel,write_sel,canframe_tx,0);//wait 0
+        if(read_sel)
+        {
+            if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
+            {
+                cnt_50hz = 0;
+                ws2812(255L<<16);
+            }
+        }
+    }
 }
 #endif
 

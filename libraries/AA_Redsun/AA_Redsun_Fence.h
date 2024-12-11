@@ -1,0 +1,69 @@
+
+#pragma once
+
+#include <RC_Channel/RC_Channel.h>
+#include <AP_HAL/AP_HAL.h>
+#include <AP_HAL/Device.h>
+#include <AP_HAL/utility/OwnPtr.h>
+
+#include <AP_HAL/Semaphores.h>
+
+#define REDSUN_FENCE_LOG
+#if defined(REDSUN_FENCE_LOG)
+    #define LOG_INFO(severity, format, args...) gcs().send_text(severity, format, ##args)
+#else
+    #define LOG_INFO(severity, format, args...)
+#endif
+
+#define FENCE_START_ADDR 0X080E0000
+#define FENCE_HEAD  0XFEFCFAFB
+
+enum Fence_Type
+{
+    Fence_Type_Point,
+    Fence_Type_Polygon
+};
+
+// translatedGPStranslated，translated
+struct GPSPoint {
+    float latitude;   // translated
+    float longitude;  // translated
+};
+
+struct Redsun_Fence_Def{
+    uint16_t crc16;
+    uint16_t type;
+    uint16_t hight;
+    uint16_t size;
+    Redsun_Fence_Def *next;  // translated
+    GPSPoint gps[];
+};
+
+
+class AA_Redsun_Fence
+{
+private:
+    /* data */
+    static AA_Redsun_Fence *_singleton;
+public:
+    static AA_Redsun_Fence *get_singleton() {
+        return _singleton;
+    }
+    AA_Redsun_Fence(/* args */);
+    ~AA_Redsun_Fence();
+    int init() const;
+    static bool is_data_available;
+    uint16_t crc16_ibm(uint8_t *data, uint32_t length) const;
+    bool isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& point,uint16_t size) const;
+    bool isPointInsideNoFlyZone(float lat,float lng,float alt) const;
+    static const struct AP_Param::GroupInfo var_info[];
+protected:
+    // configuration parameters
+    AP_Int8 _type[2];
+    AP_Int8 _navfilter;
+};
+
+namespace AP {
+AA_Redsun_Fence &redsun_fence();
+};
+

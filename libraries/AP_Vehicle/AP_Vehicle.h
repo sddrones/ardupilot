@@ -26,6 +26,7 @@
 #include "ModeReason.h" // reasons can't be defined in this header due to circular loops
 
 #include <AA_Redsun/AA_Redsun_AT32F421.h>
+#include <AA_Redsun/AA_Redsun_Fence.h>
 #include <AP_AHRS/AP_AHRS.h>
 #include <AP_AccelCal/AP_AccelCal.h>
 #include <AP_Airspeed/AP_Airspeed.h>
@@ -304,6 +305,7 @@ protected:
 #endif
     AP_Baro barometer;
     AA_Redsun_AT32F421 *redsun_AT32F421;
+    AA_Redsun_Fence redsun_Fence;
     Compass compass;
     AP_InertialSensor ins;
 #if HAL_BUTTON_ENABLED

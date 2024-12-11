@@ -55,6 +55,7 @@ static const SysFileList sysfs_file_list[] = {
 #if AP_FILESYSTEM_SYS_FLASH_ENABLED
     {"flash.bin"},
 #endif
+//    {"redsun_fence.bin"},
 };
 
 int8_t AP_Filesystem_Sys::file_in_sysfs(const char *fname) {
@@ -162,6 +163,14 @@ int AP_Filesystem_Sys::open(const char *fname, int flags, bool allow_absolute_pa
         r.str->set_buffer((char*)ptr, size, size);
     }
 #endif
+    
+    // if (strcmp(fname, "redsun_fence.bin") == 0) {
+    //     // we don't want to store the contents of storage.bin
+    //     // we read directly from the storage driver
+    //     char *ptr = (char*)(0x080e0000);
+    //     size_t size = 1024*100;
+    //     r.str->set_buffer((char*)ptr, size, size);
+    // }
     
     if (r.str->get_length() == 0) {
         errno = r.str->has_failed_allocation()?ENOMEM:ENOENT;

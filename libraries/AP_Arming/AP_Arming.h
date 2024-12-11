@@ -171,6 +171,7 @@ protected:
     virtual bool barometer_checks(bool report);
 
     bool redsun_string_checks(bool display_failure);
+    bool redsun_fence_checks(bool display_failure);
 
     bool airspeed_checks(bool report);
 
