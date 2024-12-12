@@ -38,7 +38,6 @@ void Copter::init_ardupilot()
 #if AP_WINCH_ENABLED
     g2.winch.init();
 #endif
-
     // initialise notify system
     notify.init();
     notify_flight_mode();

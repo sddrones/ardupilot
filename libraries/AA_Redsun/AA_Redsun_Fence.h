@@ -20,8 +20,10 @@
 
 enum Fence_Type
 {
-    Fence_Type_Point,
-    Fence_Type_Polygon
+    Fence_Type_Point=0,//translated
+    Fence_Type_Polygon,//translated
+    Fence_Type_Allow_Point,//translated
+    Fence_Type_Allow_Polygon//translated
 };
 
 // translatedGPStranslated，translated
@@ -56,11 +58,11 @@ public:
     uint16_t crc16_ibm(uint8_t *data, uint32_t length) const;
     bool isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& point,uint16_t size) const;
     bool isPointInsideNoFlyZone(float lat,float lng,float alt) const;
-    static const struct AP_Param::GroupInfo var_info[];
-protected:
-    // configuration parameters
-    AP_Int8 _type[2];
-    AP_Int8 _navfilter;
+//    static const struct AP_Param::GroupInfo var_info[];
+// protected:
+//     // configuration parameters
+//     AP_Int8 _type[2];
+//     AP_Int8 _navfilter;
 };
 
 namespace AP {

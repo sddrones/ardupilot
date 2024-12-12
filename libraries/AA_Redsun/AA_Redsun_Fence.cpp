@@ -9,30 +9,30 @@ AA_Redsun_Fence *AA_Redsun_Fence::_singleton;
 bool AA_Redsun_Fence::is_data_available;
 
 // table of user settable parameters
-const AP_Param::GroupInfo AA_Redsun_Fence::var_info[] = {
-    // @Param: _TYPE
-    // @DisplayName: 1st GPS type
-    // @Description: GPS type of 1st GPS
-    // @Values: 0:None,1:AUTO,2:uBlox,5:NMEA,6:SiRF,7:HIL,8:SwiftNav,9:DroneCAN,10:SBF,11:GSOF,13:ERB,14:MAV,15:NOVA,16:HemisphereNMEA,17:uBlox-MovingBaseline-Base,18:uBlox-MovingBaseline-Rover,19:MSP,20:AllyStar,21:ExternalAHRS,22:DroneCAN-MovingBaseline-Base,23:DroneCAN-MovingBaseline-Rover,24:UnicoreNMEA,25:UnicoreMovingBaselineNMEA,26:SBF-DualAntenna
-    // @RebootRequired: True
-    // @User: Advanced
-    AP_GROUPINFO("_TYPE",    0, AA_Redsun_Fence, _type[0], 1),
+// const AP_Param::GroupInfo AA_Redsun_Fence::var_info[] = {
+//     // @Param: _TYPE
+//     // @DisplayName: 1st GPS type
+//     // @Description: GPS type of 1st GPS
+//     // @Values: 0:None,1:AUTO,2:uBlox,5:NMEA,6:SiRF,7:HIL,8:SwiftNav,9:DroneCAN,10:SBF,11:GSOF,13:ERB,14:MAV,15:NOVA,16:HemisphereNMEA,17:uBlox-MovingBaseline-Base,18:uBlox-MovingBaseline-Rover,19:MSP,20:AllyStar,21:ExternalAHRS,22:DroneCAN-MovingBaseline-Base,23:DroneCAN-MovingBaseline-Rover,24:UnicoreNMEA,25:UnicoreMovingBaselineNMEA,26:SBF-DualAntenna
+//     // @RebootRequired: True
+//     // @User: Advanced
+//     AP_GROUPINFO("_TYPE",    0, AA_Redsun_Fence, _type[0], 1),
 
-    // @Param: _TYPE2
-    // @CopyFieldsFrom: GPS_TYPE
-    // @DisplayName: 2nd GPS type
-    // @Description: GPS type of 2nd GPS
-    AP_GROUPINFO("_TYPE2",   1, AA_Redsun_Fence, _type[1], 0),
+//     // @Param: _TYPE2
+//     // @CopyFieldsFrom: GPS_TYPE
+//     // @DisplayName: 2nd GPS type
+//     // @Description: GPS type of 2nd GPS
+//     AP_GROUPINFO("_TYPE2",   1, AA_Redsun_Fence, _type[1], 0),
 
-    // @Param: _NAVFILTER
-    // @DisplayName: Navigation filter setting
-    // @Description: Navigation filter engine setting
-    // @Values: 0:Portable,2:Stationary,3:Pedestrian,4:Automotive,5:Sea,6:Airborne1G,7:Airborne2G,8:Airborne4G
-    // @User: Advanced
-    AP_GROUPINFO("_NAVFILTER", 2, AA_Redsun_Fence, _navfilter, 8),
+//     // @Param: _NAVFILTER
+//     // @DisplayName: Navigation filter setting
+//     // @Description: Navigation filter engine setting
+//     // @Values: 0:Portable,2:Stationary,3:Pedestrian,4:Automotive,5:Sea,6:Airborne1G,7:Airborne2G,8:Airborne4G
+//     // @User: Advanced
+//     AP_GROUPINFO("_NAVFILTER", 2, AA_Redsun_Fence, _navfilter, 8),
 
-    AP_GROUPEND
-};
+//     AP_GROUPEND
+// };
 
 /******************************************************************************
  * Name:    CRC-16/IBM          x16+x15+x2+1
@@ -62,7 +62,7 @@ extern const AP_HAL::HAL& hal;
 
 AA_Redsun_Fence::AA_Redsun_Fence(/* args */)
 {
-    AP_Param::setup_object_defaults(this, var_info);
+    //AP_Param::setup_object_defaults(this, var_info);
     if (_singleton != nullptr) {
         AP_HAL::panic("AP_GPS must be singleton");
     }
@@ -100,7 +100,7 @@ bool AA_Redsun_Fence::isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& po
         }
     }
     ret = intersectionCount % 2 == 1;
-    LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::isPointInsidePolygon ret=%d\n",ret);
+    //LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::isPointInsidePolygon ret=%d\n",ret);
     return ret;
 }
 
@@ -112,7 +112,6 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
     gpspoint.latitude = lat;
     gpspoint.longitude = lng;
     fence = (Redsun_Fence_Def*)FENCE_START_ADDR;
-
     if((uint32_t)fence < 0X08100000-0x10)
     {
         uint32_t endaddr = (uint32_t)fence + (fence->size * 8) + ((uint32_t)&fence->gps - (uint32_t)&fence->type) + 2;
