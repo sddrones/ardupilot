@@ -190,7 +190,7 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
                         GPSPointAndDistance *p = (GPSPointAndDistance *)&fence->gps;
                         if(isPointInSideRally(p,gpspoint,fence->size))
                         {
-                            gcs().send_text(MAV_SEVERITY_INFO,"In the inclusion point fence!");
+                            //gcs().send_text(MAV_SEVERITY_INFO,"In the inclusion point fence!");
                             return false;//translated，translated，translatedfalse。
                         }
                     }break;
@@ -199,7 +199,7 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
                         GPSPoint *p = (GPSPoint *)&fence->gps;
                         if(isPointInsidePolygon(p,gpspoint,fence->size))
                         {
-                            gcs().send_text(MAV_SEVERITY_INFO,"In the inclusion polygon fence!");
+                            //gcs().send_text(MAV_SEVERITY_INFO,"In the inclusion polygon fence!");
                             return false;//translated，translated，translatedfalse。
                         }
                     }break;
@@ -208,7 +208,7 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
                         GPSPointAndDistance *p = (GPSPointAndDistance *)&fence->gps;
                         if(isPointInSideRally(p,gpspoint,fence->size))
                         {
-                            gcs().send_text(MAV_SEVERITY_INFO,"In the point fence!");
+                            //gcs().send_text(MAV_SEVERITY_INFO,"In the point fence!");
                             fence_check_flag |= Fence_Type_Point;
                         }
                     }break;
@@ -217,7 +217,7 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
                         GPSPoint *p = (GPSPoint *)&fence->gps;
                         if(isPointInsidePolygon(p,gpspoint,fence->size))
                         {
-                            gcs().send_text(MAV_SEVERITY_INFO,"In the polygon fence!");
+                            //gcs().send_text(MAV_SEVERITY_INFO,"In the polygon fence!");
                             fence_check_flag |= Fence_Type_Polygon;
                         }
                     }break;
@@ -261,5 +261,5 @@ AA_Redsun_Fence &redsun_fence()
 
 AA_Redsun_Fence::~AA_Redsun_Fence()
 {
-    LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::~AA_Redsun_Fence()\n");
+    //LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::~AA_Redsun_Fence()\n");
 }

@@ -42,7 +42,7 @@ void Copter::fence_check()
             {
                     if(redsun_fence.isPointInsideNoFlyZone(latitude,longitude,altitude))
                     {
-                        gcs().send_text(MAV_SEVERITY_INFO, "in no-fly zone %f %f %f !!!",latitude,longitude,altitude);
+                        gcs().send_text(MAV_SEVERITY_INFO, "%f %f %f",latitude,longitude,altitude);
                         set_mode(Mode::Number::LAND, ModeReason::FENCE_BREACHED);//translated，translated。
                     }else
                     {
@@ -51,7 +51,7 @@ void Copter::fence_check()
             }
         }else
         {
-            gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks no gps !!!");
+            //gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks no gps !!!");
             set_mode(Mode::Number::LAND, ModeReason::FENCE_BREACHED);//translatedGPS，translated。
         }
         // //hal.gpio->write(HAL_GPIO_A_LED_PIN, HAL_GPIO_LED_OFF);

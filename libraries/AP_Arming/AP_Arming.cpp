@@ -1608,7 +1608,7 @@ bool AP_Arming::redsun_fence_checks(bool display_failure)
                 ret = false;//translated
             }else
             {
-                gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks ok");
+                //gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks ok");
                 ret = true;
             }
        }
@@ -1777,7 +1777,7 @@ bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)
 
     running_arming_checks = true;  // so we show Arm: rather than Disarm: in messages
 
-    if (1){//((!do_arming_checks && mandatory_checks(true)) || (pre_arm_checks(true) && arm_checks(method))) {
+    if ((!do_arming_checks && mandatory_checks(true)) || (pre_arm_checks(true) && arm_checks(method))) {
         armed = true;
 
         _last_arm_method = method;
