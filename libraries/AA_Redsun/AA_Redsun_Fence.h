@@ -20,14 +20,20 @@
 
 enum Fence_Type
 {
-    Fence_Type_Point=0,//translated
-    Fence_Type_Polygon,//translated
-    Fence_Type_Allow_Point,//translated
-    Fence_Type_Allow_Polygon//translated
+    Fence_Type_Polygon = 1L<<0,//translated
+    Fence_Type_Point = 1L<<1,//translated
+    Fence_Type_Allow_Polygon = 1L<<2,//translated
+    Fence_Type_Allow_Point = 1L<<3//translated
 };
 
 // translatedGPStranslated，translated
 struct GPSPoint {
+    float latitude;   // translated
+    float longitude;  // translated
+};
+
+struct GPSPointAndDistance {
+    float distance;   // translated
     float latitude;   // translated
     float longitude;  // translated
 };
@@ -58,6 +64,8 @@ public:
     uint16_t crc16_ibm(uint8_t *data, uint32_t length) const;
     bool isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& point,uint16_t size) const;
     bool isPointInsideNoFlyZone(float lat,float lng,float alt) const;
+    bool isPointInSideRally(GPSPointAndDistance *point_rally,const GPSPoint& point,uint16_t size) const;
+    float distance_between_two_points_simple(float lat_1, float lng_1, float lat_2, float lng_2) const;
 //    static const struct AP_Param::GroupInfo var_info[];
 // protected:
 //     // configuration parameters

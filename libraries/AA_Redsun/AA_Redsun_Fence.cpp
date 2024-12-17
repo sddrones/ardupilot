@@ -2,6 +2,7 @@
 #include <GCS_MAVLink/GCS.h>
 #include <AP_BoardConfig/AP_BoardConfig.h>
 #include <AP_Filesystem/AP_Filesystem.h>
+#include <AP_Math/AP_Math.h>        // ArduPilot Mega Vector/Matrix math Library
 #include <stdio.h>
 
 AA_Redsun_Fence *AA_Redsun_Fence::_singleton;
@@ -72,24 +73,73 @@ AA_Redsun_Fence::AA_Redsun_Fence(/* args */)
 int AA_Redsun_Fence::init(void) const
 {
     Redsun_Fence_Def *fence;
+    uint32_t crc_len = 0;
     int ret = -1;
     is_data_available = false;
     fence = (Redsun_Fence_Def*)FENCE_START_ADDR;
-    if(fence->crc16 == crc16_ibm((uint8_t*)&fence->type,(fence->size * 8) + ((uint32_t)&fence->gps - (uint32_t)&fence->type)))
+    if (!((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
+            && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10))
     {
-        is_data_available = true;
-        ret = 0;
+        return ret;//translated
+    }
+    if(fence->type == Fence_Type_Point)
+    {
+        crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+    }
+    else if(fence->type == Fence_Type_Polygon)
+    {
+        crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+    }
+    if((uint32_t)fence->next + FENCE_START_ADDR - (uint32_t)fence == crc_len + 2 && crc_len > 0)
+    {
+        if(fence->crc16 == crc16_ibm((uint8_t*)&fence->type,crc_len))
+        {
+            is_data_available = true;
+            ret = 0;
+        }
     }
     LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::init() ret=%d\n",ret);
 
     return ret;
+}
+// // translatedGPStranslated
+// bool AA_Redsun_Fence::isInCircularFence(GPSPoint point, GPSPoint fence_center, float fence_radius) {
+//     // translated（translated，translatedetc.translated）
+//     float distance = sqrt(pow(point.latitude - fence_center.latitude, 2) + 
+//                             pow(point.longitude - fence_center.longitude, 2));
+//     // translatedetc.translated，translated，translated1；translated0
+//     if (distance <= fence_radius) {
+//         return 1;
+//     }
+//     return 0;
+// }
+
+// translated（translated）
+float AA_Redsun_Fence::distance_between_two_points_simple(float lat_1, float lng_1, float lat_2, float lng_2) const{
+    float delta_lat = lat_2 - lat_1;
+    float delta_lng = lng_2 - lng_1;
+    float lat_mean = lat_1 * M_PI / 180.0;
+    float distance = sqrtF((delta_lat * 110574) * (delta_lat * 110574) + (delta_lng * 111320 * cosF(lat_mean)) * (delta_lng * 111320 * cosF(lat_mean)));
+    return distance;
+}
+
+bool AA_Redsun_Fence::isPointInSideRally(GPSPointAndDistance *point_rally,const GPSPoint& point,uint16_t size) const
+{
+    for (uint16_t i = 0; i < size; i++) {
+        const GPSPointAndDistance& v1 = point_rally[i];
+        if(distance_between_two_points_simple(v1.latitude,v1.longitude,point.latitude,point.longitude) <= v1.distance)
+        {//translated，translated。
+            return true;
+        }
+    }
+    return false;
 }
 
 bool AA_Redsun_Fence::isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& point,uint16_t size) const
 {
     int intersectionCount = 0;
     bool ret = false;
-    for (int i = 0; i < size; i++) {
+    for (uint16_t i = 0; i < size; i++) {
         const GPSPoint& v1 = polygon[i];
         const GPSPoint& v2 = polygon[(i + 1) % size];
 
@@ -106,59 +156,81 @@ bool AA_Redsun_Fence::isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& po
 
 bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) const
 {
+    uint32_t crc_len = 0;
+    uint16_t fence_check_flag = 0;
     bool ret = true;//translated
     Redsun_Fence_Def *fence;
     GPSPoint gpspoint;
     gpspoint.latitude = lat;
     gpspoint.longitude = lng;
     fence = (Redsun_Fence_Def*)FENCE_START_ADDR;
-    if((uint32_t)fence < 0X08100000-0x10)
+    
+    if (!((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
+            && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10))
     {
-        uint32_t endaddr = (uint32_t)fence + (fence->size * 8) + ((uint32_t)&fence->gps - (uint32_t)&fence->type) + 2;
-        if(endaddr >= 0x08100000)
-        {
-            return ret;//translated
-        }
+        return ret;//translated
     }
     //translated！translated，translated，translated。
     for(;fence != nullptr;)
     {
-        if(fence->crc16 == crc16_ibm((uint8_t*)&fence->type,(fence->size * 8) + ((uint32_t)&fence->gps - (uint32_t)&fence->type)))
+        if(fence->type == Fence_Type_Point)
         {
-            GPSPoint *p;
-            p = (GPSPoint *)&fence->gps;
-            switch(fence->type)
+            crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+        }
+        else if(fence->type == Fence_Type_Polygon)
+        {
+            crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+        }
+        if((uint32_t)fence->next + FENCE_START_ADDR - (uint32_t)fence == crc_len + 2 && crc_len > 0)
+        {
+            if(fence->crc16 == crc16_ibm((uint8_t*)&fence->type,crc_len))
             {
-                case Fence_Type_Point:break;
-                case Fence_Type_Polygon:
+                
+                switch(fence->type)
                 {
-                    if(isPointInsidePolygon(p,gpspoint,fence->size))
+                    case Fence_Type_Point:
                     {
-                        ret = true;
-                    }else
+                        GPSPointAndDistance *p = (GPSPointAndDistance *)&fence->gps;
+                        if(isPointInSideRally(p,gpspoint,fence->size))
+                        {
+                            gcs().send_text(MAV_SEVERITY_INFO,"In the point fence!");
+                            fence_check_flag |= Fence_Type_Point;
+                        }
+                    }break;
+                    case Fence_Type_Polygon:
                     {
-                        ret = false;
-                    }
-                }break;
+                        GPSPoint *p = (GPSPoint *)&fence->gps;
+                        if(isPointInsidePolygon(p,gpspoint,fence->size))
+                        {
+                            gcs().send_text(MAV_SEVERITY_INFO,"In the polygon fence!");
+                            fence_check_flag |= Fence_Type_Polygon;
+                        }
+                    }break;
+                }
+            }else
+            {
+                break;
             }
         }else
         {
-            break;
+            break;//translated
         }
         /******************* translated ****************/
-        if ((uint32_t)fence->next > (uint32_t)fence 
-                    && (uint32_t)fence->next < 0X08100000-0x10)
+        if ((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
+                    && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10)
         {
-            fence = fence->next + FENCE_START_ADDR;
-            uint32_t endaddr = (uint32_t)fence + (fence->size * 8) + ((uint32_t)&fence->gps - (uint32_t)&fence->type) + 2;
-            if(endaddr >= 0x08100000)
-            {
-                break;//translated
-            }
-        }
+            fence = (Redsun_Fence_Def *)((uint32_t)fence->next + FENCE_START_ADDR);
+        }else
         {
             break;//translated
         }
+    }
+    if(fence_check_flag > 0)
+    {
+        ret = true;
+    }else
+    {
+        ret = false;
     }
     return ret;
 }
