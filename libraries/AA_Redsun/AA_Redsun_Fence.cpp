@@ -82,13 +82,17 @@ int AA_Redsun_Fence::init(void) const
     {
         return ret;//translated
     }
-    if(fence->type == Fence_Type_Point)
+    switch(fence->type)
     {
-        crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
-    }
-    else if(fence->type == Fence_Type_Polygon)
-    {
-        crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+        case Fence_Type_Point:
+        case Fence_Type_Allow_Point:
+            crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+            break;
+        case Fence_Type_Polygon:
+        case Fence_Type_Allow_Polygon:
+            crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+            break;
+        default: crc_len = 0;break;
     }
     if((uint32_t)fence->next + FENCE_START_ADDR - (uint32_t)fence == crc_len + 2 && crc_len > 0)
     {
@@ -98,21 +102,10 @@ int AA_Redsun_Fence::init(void) const
             ret = 0;
         }
     }
-    LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::init() ret=%d\n",ret);
+    //LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::init() ret=%d\n",ret);
 
     return ret;
 }
-// // translatedGPStranslated
-// bool AA_Redsun_Fence::isInCircularFence(GPSPoint point, GPSPoint fence_center, float fence_radius) {
-//     // translated（translated，translatedetc.translated）
-//     float distance = sqrt(pow(point.latitude - fence_center.latitude, 2) + 
-//                             pow(point.longitude - fence_center.longitude, 2));
-//     // translatedetc.translated，translated，translated1；translated0
-//     if (distance <= fence_radius) {
-//         return 1;
-//     }
-//     return 0;
-// }
 
 // translated（translated）
 float AA_Redsun_Fence::distance_between_two_points_simple(float lat_1, float lng_1, float lat_2, float lng_2) const{
@@ -173,13 +166,17 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
     //translated！translated，translated，translated。
     for(;fence != nullptr;)
     {
-        if(fence->type == Fence_Type_Point)
+        switch(fence->type)
         {
-            crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
-        }
-        else if(fence->type == Fence_Type_Polygon)
-        {
-            crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+            case Fence_Type_Point:
+            case Fence_Type_Allow_Point:
+                crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+                break;
+            case Fence_Type_Polygon:
+            case Fence_Type_Allow_Polygon:
+                crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+                break;
+            default: crc_len = 0;break;
         }
         if((uint32_t)fence->next + FENCE_START_ADDR - (uint32_t)fence == crc_len + 2 && crc_len > 0)
         {
@@ -188,6 +185,24 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
                 
                 switch(fence->type)
                 {
+                    case Fence_Type_Allow_Point:
+                    {
+                        GPSPointAndDistance *p = (GPSPointAndDistance *)&fence->gps;
+                        if(isPointInSideRally(p,gpspoint,fence->size))
+                        {
+                            gcs().send_text(MAV_SEVERITY_INFO,"In the inclusion point fence!");
+                            return false;//translated，translated，translatedfalse。
+                        }
+                    }break;
+                    case Fence_Type_Allow_Polygon:
+                    {
+                        GPSPoint *p = (GPSPoint *)&fence->gps;
+                        if(isPointInsidePolygon(p,gpspoint,fence->size))
+                        {
+                            gcs().send_text(MAV_SEVERITY_INFO,"In the inclusion polygon fence!");
+                            return false;//translated，translated，translatedfalse。
+                        }
+                    }break;
                     case Fence_Type_Point:
                     {
                         GPSPointAndDistance *p = (GPSPointAndDistance *)&fence->gps;
