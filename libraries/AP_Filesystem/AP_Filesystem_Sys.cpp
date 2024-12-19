@@ -227,7 +227,7 @@ int AP_Filesystem_Sys::open(const char *fname, int flags, bool allow_absolute_pa
         size_t size = 0;
         if(len < 0)
         {
-            size = 0;
+            size = 16;
         }else
         {
             size = len;
@@ -381,9 +381,9 @@ int AP_Filesystem_Sys::stat(const char *pathname, struct stat *stbuf)
     else if (strcmp(pathname_noslash, "redsun_fence.bin") == 0) {
         int len = AP::redsun_fence().get_fence_file_size();
         stbuf->st_size = len;
-        if(len < 0)
+        if(len < 16)
         {
-            stbuf->st_size = 0;
+            stbuf->st_size = 16;
         }
     }
      else {
