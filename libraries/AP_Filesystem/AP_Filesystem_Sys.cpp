@@ -26,6 +26,10 @@
 #include <AP_CANManager/AP_CANManager.h>
 #include <AP_Scheduler/AP_Scheduler.h>
 #include <AP_Common/ExpandingString.h>
+#include <GCS_MAVLink/GCS.h>
+#include <AA_Redsun/AA_Redsun_Fence.h>
+#include <AA_Redsun/AA_Redsun_FIFO.h>
+#include <stdio.h>
 
 extern const AP_HAL::HAL& hal;
 
@@ -55,7 +59,8 @@ static const SysFileList sysfs_file_list[] = {
 #if AP_FILESYSTEM_SYS_FLASH_ENABLED
     {"flash.bin"},
 #endif
-//    {"redsun_fence.bin"},
+    {"redsun_fence.bin"},
+    {"UID.txt"},
 };
 
 int8_t AP_Filesystem_Sys::file_in_sysfs(const char *fname) {
@@ -67,11 +72,61 @@ int8_t AP_Filesystem_Sys::file_in_sysfs(const char *fname) {
     return -1;
 }
 
+int32_t AP_Filesystem_Sys::write(int fd, const void *buf, uint32_t count)
+{
+    gcs().send_text(MAV_SEVERITY_INFO,"count = %ld",count);
+
+    if (fd < 0 || fd >= max_open_file || !file[fd].open) {
+        errno = EBADF;
+        return -1;
+    }
+    struct rfile &r = file[fd];
+    if (r.str == nullptr) {
+        errno = EBADF;
+        return -1;
+    }
+
+    bool ret = false;
+    const AA_Redsun_Fence& aa_redsun_fence = AP::redsun_fence();
+    if(r.file_ofs == 0)
+    {
+        if(aa_redsun_fence.fifo_read_buf == nullptr)
+        {
+            aa_redsun_fence.fifo_read_buf = new uint8_t[FIFO_READ_BUF_MAX];
+        }
+        if(aa_redsun_fence.check_fence_empty() == false)
+        {
+            ret = aa_redsun_fence.erase_sector(11);
+            if(ret)
+            {
+                gcs().send_text(MAV_SEVERITY_INFO,"erase sector 11 ok.");
+            }else
+            {
+                gcs().send_text(MAV_SEVERITY_INFO,"erase fail!");
+                return -1;
+            }
+        }
+    }
+    ret = aa_redsun_fence.fence_write((uint8_t*)buf,count,r.file_ofs);
+    if(ret == false)
+    {
+        gcs().send_text(MAV_SEVERITY_INFO,"write fail! r.file_ofs=%ld",r.file_ofs+count);
+        return -1;
+    }
+    
+    r.file_ofs += count;
+
+    return count;
+}
+
 int AP_Filesystem_Sys::open(const char *fname, int flags, bool allow_absolute_paths)
 {
-    if ((flags & O_ACCMODE) != O_RDONLY) {
-        errno = EROFS;
-        return -1;
+    if (strcmp(fname, "redsun_fence.bin") != 0)
+    {//translatedredsun_fence.bintranslated。
+        if ((flags & O_ACCMODE) != O_RDONLY) {
+            errno = EROFS;
+            return -1;
+        }
     }
     uint8_t idx;
     for (idx=0; idx<max_open_file; idx++) {
@@ -164,13 +219,37 @@ int AP_Filesystem_Sys::open(const char *fname, int flags, bool allow_absolute_pa
     }
 #endif
     
-    // if (strcmp(fname, "redsun_fence.bin") == 0) {
-    //     // we don't want to store the contents of storage.bin
-    //     // we read directly from the storage driver
-    //     char *ptr = (char*)(0x080e0000);
-    //     size_t size = 1024*100;
-    //     r.str->set_buffer((char*)ptr, size, size);
-    // }
+    if (strcmp(fname, "redsun_fence.bin") == 0) {
+        // we don't want to store the contents of storage.bin
+        // we read directly from the storage driver
+        char *ptr = (char*)(0x080e0000);
+        int len = AP::redsun_fence().get_fence_file_size();//1024*100;
+        size_t size = 0;
+        if(len < 0)
+        {
+            size = 0;
+        }else
+        {
+            size = len;
+        }
+        r.str->set_buffer((char*)ptr, size, size);
+    }
+
+    if (strcmp(fname, "UID.txt") == 0) {
+        // we don't want to store the contents of storage.bin
+        // we read directly from the storage driver
+        uint8_t  uid2[MAVLINK_MSG_AUTOPILOT_VERSION_FIELD_UID2_LEN] = {0};
+
+        uint8_t uid_len = sizeof(uid2); // taken as reference and modified
+                                        // by following call:
+        hal.util->get_system_id_unformatted(uid2, uid_len);
+
+        char *ptr = (char*)uid2;
+        size_t size = snprintf(uid_buf,28,"%02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X",\
+        ptr[0],ptr[1],ptr[2],ptr[3],ptr[4],ptr[5],ptr[6],ptr[7],ptr[8],ptr[9],ptr[10],ptr[11]);
+        ptr = uid_buf;
+        r.str->set_buffer((char*)ptr, size, size);
+    }
     
     if (r.str->get_length() == 0) {
         errno = r.str->has_failed_allocation()?ENOMEM:ENOENT;
@@ -298,7 +377,16 @@ int AP_Filesystem_Sys::stat(const char *pathname, struct stat *stbuf)
     } else if (strcmp(pathname_noslash, "crash_dump.bin") == 0) {
         stbuf->st_size = hal.util->last_crash_dump_size();
 #endif
-    } else {
+    }
+    else if (strcmp(pathname_noslash, "redsun_fence.bin") == 0) {
+        int len = AP::redsun_fence().get_fence_file_size();
+        stbuf->st_size = len;
+        if(len < 0)
+        {
+            stbuf->st_size = 0;
+        }
+    }
+     else {
         stbuf->st_size = 100000;
     }
     return 0;

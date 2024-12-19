@@ -8,6 +8,10 @@
 AA_Redsun_Fence *AA_Redsun_Fence::_singleton;
 //AA_Redsun_Fence::is_data_available = false;
 bool AA_Redsun_Fence::is_data_available;
+AA_Redsun_FIFO AA_Redsun_Fence::fifo(FIFO_READ_BUF_MAX);
+uint16_t AA_Redsun_Fence::period_cnt;
+uint32_t AA_Redsun_Fence::offset_addr;
+uint8_t *AA_Redsun_Fence::fifo_read_buf;
 
 // table of user settable parameters
 // const AP_Param::GroupInfo AA_Redsun_Fence::var_info[] = {
@@ -61,6 +65,107 @@ uint16_t AA_Redsun_Fence::crc16_ibm(uint8_t *data, uint32_t length) const{
 
 extern const AP_HAL::HAL& hal;
 
+bool AA_Redsun_Fence::erase_sector(uint32_t page) const
+{
+    for (uint8_t i=0; i<5; i++) {
+        /*
+          a sector erase stops the whole MCU. We need to setup a long
+          expected delay, and not only when running in the main
+          thread.  We can't use EXPECT_DELAY_MS() as it checks we are
+          in the main thread
+         */
+        EXPECT_DELAY_MS(1000);
+        if (hal.flash->erasepage(page)) {
+            //hal.flash->write(0x080e0000,(void *)0x08010000,0x10000);
+            return true;
+        }
+        hal.scheduler->delay(1);
+    }
+    return false;
+}
+
+bool AA_Redsun_Fence::check_fence_empty(void) const
+{
+    uint32_t *p32data = (uint32_t*)FENCE_START_ADDR;
+    for(int i=0;i<FIFO_READ_BUF_MAX;i++)
+    {
+        if(p32data[i] != 0xffffffff)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool AA_Redsun_Fence::period_callback(void) const
+{
+    bool ret = false;
+    if(period_cnt>0)
+    {
+        period_cnt--;
+        if(period_cnt == 0)
+        {
+            //translatedfifotranslated，translated。
+            uint8_t *p = fifo_read_buf;
+            for(int j=0;j<FIFO_READ_BUF_MAX + 1;j++)//+1translated。
+            {
+                if(!fifo.dequeue(*p))
+                {//translated
+                    if(j > 0)
+                    {
+                        if( j & 1)
+                        {//translatedbytestranslated。
+                            fifo_read_buf[j] = 0xff;
+                            ret = hal.flash->write(FENCE_START_ADDR + offset_addr - offset_addr % FIFO_READ_BUF_MAX,fifo_read_buf,j+1);
+                        }else
+                        {
+                            ret = hal.flash->write(FENCE_START_ADDR + offset_addr - offset_addr % FIFO_READ_BUF_MAX,fifo_read_buf,j);
+                        }
+                    }
+                    return ret;
+                }
+                p++;
+            }
+        }
+    }
+    return ret;
+}
+
+
+bool AA_Redsun_Fence::fence_write(uint8_t *buf,uint32_t len,uint32_t offset) const
+{
+    bool ret = true;
+    if(offset == 0)
+    {
+        fifo.reset();
+    }
+    // translated
+    for (int i = 0; i < len; i++) {
+        if (!(fifo.enqueue(buf[i]))) 
+        {//translated，translated。
+            uint8_t *p = fifo_read_buf;
+            for(int j=0;j<FIFO_READ_BUF_MAX;j++)
+            {
+                if(!fifo.dequeue(*p))
+                {//translated
+                    return false;
+                }
+                p++;
+            }
+            if (!(fifo.enqueue(buf[i]))) //translated，translated。
+            {
+                return false;
+            }
+            ret = hal.flash->write(FENCE_START_ADDR + offset - offset % FIFO_READ_BUF_MAX,fifo_read_buf,FIFO_READ_BUF_MAX);
+        }
+    }
+    offset_addr = offset;
+    period_cnt = 15;//translated0.3translated，translatedfifotranslated。
+    //bool ret;
+    //ret = hal.flash->write(FENCE_START_ADDR + offset,buf,len);
+    return ret;
+}
+
 AA_Redsun_Fence::AA_Redsun_Fence(/* args */)
 {
     //AP_Param::setup_object_defaults(this, var_info);
@@ -76,6 +181,8 @@ int AA_Redsun_Fence::init(void) const
     uint32_t crc_len = 0;
     int ret = -1;
     is_data_available = false;
+    period_cnt = 0;
+    offset_addr = 0;
     fence = (Redsun_Fence_Def*)FENCE_START_ADDR;
     if (!((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
             && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10))
@@ -250,6 +357,69 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
     return ret;
 }
 
+int AA_Redsun_Fence::get_fence_file_size() const
+{
+    uint32_t crc_len = 0;
+    int file_size = 0;
+    Redsun_Fence_Def *fence;
+    fence = (Redsun_Fence_Def*)FENCE_START_ADDR;
+    
+    if (!((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
+            && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10))
+    {
+        return -1;//translated
+    }
+ 
+    for(;fence != nullptr;)
+    {
+        switch(fence->type)
+        {
+            case Fence_Type_Point:
+            case Fence_Type_Allow_Point:
+                crc_len = fence->size * 12 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+                break;
+            case Fence_Type_Polygon:
+            case Fence_Type_Allow_Polygon:
+                crc_len = fence->size * 8 + ((uint32_t)&fence->gps - (uint32_t)&fence->type);
+                break;
+            default: crc_len = 0;break;
+        }
+        if((uint32_t)fence->next + FENCE_START_ADDR - (uint32_t)fence == crc_len + 2 && crc_len > 0)
+        {
+            if(!(fence->crc16 == crc16_ibm((uint8_t*)&fence->type,crc_len)))
+            {
+                if(file_size > 0)
+                {
+                    return file_size;
+                }
+                break;//translated
+            }
+        }else
+        {
+            if(file_size > 0)
+            {
+                return file_size;
+            }
+            break;//translated
+        }
+        file_size += crc_len + 2;
+        /******************* translated ****************/
+        if ((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
+                    && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10)
+        {
+            fence = (Redsun_Fence_Def *)((uint32_t)fence->next + FENCE_START_ADDR);
+        }else
+        {
+            if(file_size > 0)
+            {
+                return file_size;
+            }
+            break;//translated
+        }
+    }
+    return -1;
+}
+
 namespace AP {
 
 AA_Redsun_Fence &redsun_fence()
@@ -261,5 +431,9 @@ AA_Redsun_Fence &redsun_fence()
 
 AA_Redsun_Fence::~AA_Redsun_Fence()
 {
+    if(fifo_read_buf != nullptr)
+    {
+        free(fifo_read_buf);
+    }
     //LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::~AA_Redsun_Fence()\n");
 }

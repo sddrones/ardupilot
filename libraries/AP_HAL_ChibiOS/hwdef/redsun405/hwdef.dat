@@ -181,6 +181,9 @@ define HAL_LOGGING_ENABLED 0
 define SERIAL2_PROTOCOL 49
 define SERIAL2_BAUD 115
 
+# Do not allow reading flash from MAVFTP
+define AP_FILESYSTEM_SYS_FLASH_ENABLED 0
+
 # setup for OSD
 define OSD_ENABLED 1
 define HAL_OSD_TYPE_DEFAULT 1

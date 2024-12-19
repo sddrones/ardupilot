@@ -7,6 +7,7 @@
 #include <AP_HAL/utility/OwnPtr.h>
 
 #include <AP_HAL/Semaphores.h>
+#include <AA_Redsun/AA_Redsun_FIFO.h>
 
 #define REDSUN_FENCE_LOG
 #if defined(REDSUN_FENCE_LOG)
@@ -17,6 +18,7 @@
 
 #define FENCE_START_ADDR 0X080E0000
 #define FENCE_HEAD  0XFEFCFAFB
+#define FIFO_READ_BUF_MAX ((uint32_t)1024)
 
 enum Fence_Type
 {
@@ -53,10 +55,14 @@ class AA_Redsun_Fence
 private:
     /* data */
     static AA_Redsun_Fence *_singleton;
+    static AA_Redsun_FIFO fifo;
 public:
     static AA_Redsun_Fence *get_singleton() {
         return _singleton;
     }
+    static uint16_t period_cnt;
+    static uint32_t offset_addr;
+    static uint8_t *fifo_read_buf;
     AA_Redsun_Fence(/* args */);
     ~AA_Redsun_Fence();
     int init() const;
@@ -66,6 +72,11 @@ public:
     bool isPointInsideNoFlyZone(float lat,float lng,float alt) const;
     bool isPointInSideRally(GPSPointAndDistance *point_rally,const GPSPoint& point,uint16_t size) const;
     float distance_between_two_points_simple(float lat_1, float lng_1, float lat_2, float lng_2) const;
+    bool erase_sector(uint32_t page) const;
+    bool check_fence_empty(void) const;
+    bool fence_write(uint8_t *buf,uint32_t len,uint32_t offset) const;
+    bool period_callback(void) const;
+    int get_fence_file_size() const;
 //    static const struct AP_Param::GroupInfo var_info[];
 // protected:
 //     // configuration parameters

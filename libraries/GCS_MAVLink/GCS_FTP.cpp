@@ -449,7 +449,7 @@ void GCS_MAVLINK::ftp_worker(void) {
                             ftp_error(reply, FTP_ERROR::FailErrno);
                             break;
                         }
-
+                        gcs().send_text(MAV_SEVERITY_INFO,"checksum = %08lx",checksum);
                         // reset our scratch area so we don't leak data, and can leverage trimming
                         memset(reply.data, 0, sizeof(reply.data));
                         reply.size = sizeof(uint32_t);

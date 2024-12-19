@@ -35,6 +35,7 @@ public:
     void *opendir(const char *pathname) override;
     struct dirent *readdir(void *dirp) override;
     int closedir(void *dirp) override;
+    int32_t write(int fd, const void *buf, uint32_t count) override;
 
 private:
     // only allow up to 4 files at a time
@@ -46,10 +47,23 @@ private:
         struct dirent curr_file;
     };
 
+    char uid_buf[28];
+    // struct rfile {
+    //     bool open;
+    //     uint32_t file_ofs;
+    //     ExpandingString *str;
+    // } file[max_open_file];
+
     struct rfile {
         bool open;
+        bool with_defaults;
+        uint16_t read_size;
+        uint16_t start;
+        uint16_t count;
         uint32_t file_ofs;
-        ExpandingString *str;
+        uint32_t file_size;
+        struct cursor *cursors;
+        ExpandingString *str; // for upload
     } file[max_open_file];
 };
 

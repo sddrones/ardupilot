@@ -103,6 +103,7 @@ void Copter::userhook_50Hz()
             ws2812_sw = (ws2812_sw+1) % 3;
         }
         redsun_Temperature->Period_callback();
+        redsun_Fence.period_callback();
     }
     if(hal.can[0] != nullptr)
     {
