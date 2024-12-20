@@ -17,6 +17,7 @@
 #endif
 
 #define FENCE_START_ADDR 0X080E0000
+#define SYS_CRC_START 0x08010000
 #define FENCE_HEAD  0XFEFCFAFB
 #define FIFO_READ_BUF_MAX ((uint32_t)1024)
 
@@ -56,6 +57,7 @@ private:
     /* data */
     static AA_Redsun_Fence *_singleton;
     static AA_Redsun_FIFO fifo;
+    static uint16_t sys_crc;
 public:
     static AA_Redsun_Fence *get_singleton() {
         return _singleton;
@@ -77,6 +79,9 @@ public:
     bool fence_write(uint8_t *buf,uint32_t len,uint32_t offset) const;
     bool period_callback(void) const;
     int get_fence_file_size() const;
+    uint16_t get_system_crc() const;
+    void thread_ftp_write(void);
+    AA_Redsun_Fence(bool create_thread);
 //    static const struct AP_Param::GroupInfo var_info[];
 // protected:
 //     // configuration parameters

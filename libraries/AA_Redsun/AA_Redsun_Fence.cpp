@@ -1,4 +1,5 @@
 #include "AA_Redsun_Fence.h"
+#include <AP_HAL/system.h>
 #include <GCS_MAVLink/GCS.h>
 #include <AP_BoardConfig/AP_BoardConfig.h>
 #include <AP_Filesystem/AP_Filesystem.h>
@@ -12,6 +13,7 @@ AA_Redsun_FIFO AA_Redsun_Fence::fifo(FIFO_READ_BUF_MAX);
 uint16_t AA_Redsun_Fence::period_cnt;
 uint32_t AA_Redsun_Fence::offset_addr;
 uint8_t *AA_Redsun_Fence::fifo_read_buf;
+uint16_t AA_Redsun_Fence::sys_crc;
 
 // table of user settable parameters
 // const AP_Param::GroupInfo AA_Redsun_Fence::var_info[] = {
@@ -141,7 +143,7 @@ bool AA_Redsun_Fence::fence_write(uint8_t *buf,uint32_t len,uint32_t offset) con
     }
     // translated
     for (int i = 0; i < len; i++) {
-        if (!(fifo.enqueue(buf[i]))) 
+        if (!(fifo.enqueue(buf[i] ^ *(uint8_t *)(SYS_CRC_START + offset + sys_crc + i)))) 
         {//translated，translated。
             uint8_t *p = fifo_read_buf;
             for(int j=0;j<FIFO_READ_BUF_MAX;j++)
@@ -175,6 +177,40 @@ AA_Redsun_Fence::AA_Redsun_Fence(/* args */)
     _singleton = this;
 }
 
+AA_Redsun_Fence::AA_Redsun_Fence(bool create_thread)
+{
+    if(create_thread)
+    {
+        if (!hal.scheduler->thread_create(FUNCTOR_BIND_MEMBER(&AA_Redsun_Fence::thread_ftp_write, void),
+                                      "thread-crc", 2560, AP_HAL::Scheduler::PRIORITY_IO, -1)) {
+            //ret = -1;
+        }
+    }
+}
+
+void AA_Redsun_Fence::thread_ftp_write(void)
+{
+    sys_crc = get_system_crc();
+    while(true)
+    {
+        hal.scheduler->delay(200);
+        //gcs().send_text(MAV_SEVERITY_INFO, "crc: %04x", sys_crc);
+    }
+}
+
+uint16_t AA_Redsun_Fence::get_system_crc() const
+{
+    //WITH_SEMAPHORE(sem_write);
+    uint16_t ret;
+    uint64_t start_time, end_time;
+    start_time =AP_HAL::millis();
+    ret = crc16_ibm((uint8_t *)SYS_CRC_START,FENCE_START_ADDR - SYS_CRC_START);
+    end_time = AP_HAL::millis();
+    uint64_t execution_time = end_time - start_time;
+    gcs().send_text(MAV_SEVERITY_INFO, "Function execution time: %llu ms", execution_time);
+    return ret;
+}
+
 int AA_Redsun_Fence::init(void) const
 {
     Redsun_Fence_Def *fence;
@@ -183,6 +219,9 @@ int AA_Redsun_Fence::init(void) const
     is_data_available = false;
     period_cnt = 0;
     offset_addr = 0;
+
+    AA_Redsun_Fence redsun_fence_t(true);
+
     fence = (Redsun_Fence_Def*)FENCE_START_ADDR;
     if (!((uint32_t)fence->next + FENCE_START_ADDR > (uint32_t)fence 
             && (uint32_t)fence->next + FENCE_START_ADDR < 0X08100000-0x10))
