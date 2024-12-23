@@ -134,6 +134,9 @@ CSRC += $(HWDEF)/common/stubs.c \
 	   $(HWDEF)/common/usbcfg_dualcdc.c \
 	   $(HWDEF)/common/usbcfg_common.c \
 	   $(HWDEF)/common/flash.c \
+     $(HWDEF)/common/redsun_flash.c \
+     $(HWDEF)/redsun405/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_flash.c \
+     $(HWDEF)/redsun405/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_flash_ex.c \
 	   $(HWDEF)/common/malloc.c \
 	   $(HWDEF)/common/hrt.c \
        $(HWDEF)/common/stm32_util.c \
@@ -269,7 +272,7 @@ ifeq ($(COPY_VECTORS_TO_RAM),yes)
 endif
 
 # List all user directories here
-UINCDIR =
+UINCDIR = $(HWDEF)/redsun405/STM32F4xx_HAL_Driver/Inc
 
 # List the user directory to look for the libraries here
 ULIBDIR =

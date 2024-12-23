@@ -133,12 +133,18 @@ bool AA_Redsun_Fence::period_callback(void) const
     return ret;
 }
 
+extern "C"{
+    void Set_ReadOut_Protection_Level(void);
+}
 
 bool AA_Redsun_Fence::fence_write(uint8_t *buf,uint32_t len,uint32_t offset) const
 {
     bool ret = true;
     if(offset == 0)
-    {
+    {  
+        //gcs().send_text(MAV_SEVERITY_INFO,"Set_ReadOut_Protection_Level()");
+        Set_ReadOut_Protection_Level();
+        //gcs().send_text(MAV_SEVERITY_INFO,"Set_ReadOut_Protection_Level() OK");
         fifo.reset();
     }
     // translated
@@ -182,7 +188,7 @@ AA_Redsun_Fence::AA_Redsun_Fence(bool create_thread)
     if(create_thread)
     {
         if (!hal.scheduler->thread_create(FUNCTOR_BIND_MEMBER(&AA_Redsun_Fence::thread_ftp_write, void),
-                                      "thread-crc", 2560, AP_HAL::Scheduler::PRIORITY_IO, -1)) {
+                                      "thread2", 512, AP_HAL::Scheduler::PRIORITY_IO, -1)) {
             //ret = -1;
         }
     }
