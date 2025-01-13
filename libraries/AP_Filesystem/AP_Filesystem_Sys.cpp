@@ -74,7 +74,7 @@ int8_t AP_Filesystem_Sys::file_in_sysfs(const char *fname) {
 
 int32_t AP_Filesystem_Sys::write(int fd, const void *buf, uint32_t count)
 {
-    gcs().send_text(MAV_SEVERITY_INFO,"count = %ld",count);
+    //gcs().send_text(MAV_SEVERITY_INFO,"count = %ld",count);
 
     if (fd < 0 || fd >= max_open_file || !file[fd].open) {
         errno = EBADF;
@@ -99,7 +99,7 @@ int32_t AP_Filesystem_Sys::write(int fd, const void *buf, uint32_t count)
             ret = aa_redsun_fence.erase_sector(11);
             if(ret)
             {
-                gcs().send_text(MAV_SEVERITY_INFO,"erase sector 11 ok.");
+                //gcs().send_text(MAV_SEVERITY_INFO,"erase sector 11 ok.");
             }else
             {
                 gcs().send_text(MAV_SEVERITY_INFO,"erase fail!");
@@ -110,7 +110,7 @@ int32_t AP_Filesystem_Sys::write(int fd, const void *buf, uint32_t count)
     ret = aa_redsun_fence.fence_write((uint8_t*)buf,count,r.file_ofs);
     if(ret == false)
     {
-        gcs().send_text(MAV_SEVERITY_INFO,"write fail! r.file_ofs=%ld",r.file_ofs+count);
+        //gcs().send_text(MAV_SEVERITY_INFO,"write fail! r.file_ofs=%ld",r.file_ofs+count);
         return -1;
     }
     
@@ -222,7 +222,8 @@ int AP_Filesystem_Sys::open(const char *fname, int flags, bool allow_absolute_pa
     if (strcmp(fname, "redsun_fence.bin") == 0) {
         // we don't want to store the contents of storage.bin
         // we read directly from the storage driver
-        char *ptr = (char*)(0x080e0000);
+        //char *ptr = (char*)(0x080e0000);
+        char *ptr = (char*)(0x08000000);
         int len = AP::redsun_fence().get_fence_file_size();//1024*100;
         size_t size = 0;
         if(len < 0)

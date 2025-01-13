@@ -208,12 +208,12 @@ uint16_t AA_Redsun_Fence::get_system_crc() const
 {
     //WITH_SEMAPHORE(sem_write);
     uint16_t ret;
-    uint64_t start_time, end_time;
-    start_time =AP_HAL::millis();
+    // uint64_t start_time, end_time;
+    // start_time =AP_HAL::millis();
     ret = crc16_ibm((uint8_t *)SYS_CRC_START,FENCE_START_ADDR - SYS_CRC_START);
-    end_time = AP_HAL::millis();
-    uint64_t execution_time = end_time - start_time;
-    gcs().send_text(MAV_SEVERITY_INFO, "Function execution time: %llu ms", execution_time);
+    // end_time = AP_HAL::millis();
+    // uint64_t execution_time = end_time - start_time;
+    // gcs().send_text(MAV_SEVERITY_INFO, "Function execution time: %llu ms", execution_time);
     return ret;
 }
 
