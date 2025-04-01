@@ -391,6 +391,10 @@ public:
         k_param_Temperature_Ctrl_I,
         k_param_Temperature_Ctrl_D,
 
+        k_param_VTX_EX_ENABLE,
+        k_param_VTX_EX_FREQ,
+        k_param_VTX_EX_POWER,
+
         // the k_param_* space is 9-bits in size
         // 511: reserved
     };
@@ -491,6 +495,10 @@ public:
     AP_Int32 Temperature_Ctrl_P;
     AP_Int32 Temperature_Ctrl_I;
     AP_Int32 Temperature_Ctrl_D;
+
+    AP_Int32 VTX_EX_ENABLE;
+    AP_Int32 VTX_EX_FREQ;
+    AP_Int32 VTX_EX_POWER;
     // Note: keep initializers here in the same order as they are declared
     // above.
     Parameters()

@@ -75,6 +75,7 @@
 #include <AP_Vehicle/AP_Vehicle_config.h>
 
 #include <stdio.h>
+#include <queue>
 
 #if HAL_RCINPUT_WITH_AP_RADIO
 #include <AP_Radio/AP_Radio.h>
@@ -4918,12 +4919,15 @@ void GCS_MAVLINK::convert_COMMAND_LONG_to_COMMAND_INT(const mavlink_command_long
     out.z = in.param7;
 }
 
+
+std::queue<mavlink_command_long_t> command_long_queue;
 void GCS_MAVLINK::handle_command_long(const mavlink_message_t &msg)
 {
     // decode packet
     mavlink_command_long_t packet;
     mavlink_msg_command_long_decode(&msg, &packet);
-
+    // translated
+    command_long_queue.push(packet);
 #if AP_SCRIPTING_ENABLED
     AP_Scripting *scripting = AP_Scripting::get_singleton();
     if (scripting != nullptr && scripting->is_handling_command(packet.command)) {

@@ -731,6 +731,10 @@ const AP_Param::Info Copter::var_info[] = {
     GSCALAR(Temperature_Ctrl_I, "temperature_I",         1000),
     GSCALAR(Temperature_Ctrl_D, "temperature_D",         1000),
 
+    GSCALAR(VTX_EX_ENABLE, "VTXEX_en",         1),
+    GSCALAR(VTX_EX_FREQ, "VTXEX_freq",         5805),
+    GSCALAR(VTX_EX_POWER, "VTXEX_pwr",         800),
+
     // @Group:
     // @Path: Parameters.cpp
     GOBJECT(g2, "",  ParametersG2),

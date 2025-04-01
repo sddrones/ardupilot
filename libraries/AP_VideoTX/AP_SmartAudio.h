@@ -214,7 +214,7 @@ private:
     void update_vtx_params();
     void update_vtx_settings(const Settings& settings);
 
-    bool ignore_crc() const { return AP::vtx().has_option(AP_VideoTX::VideoOptions::VTX_SA_IGNORE_CRC); }
+    bool ignore_crc() const { return 1; }
 
     // looping over requests
     void loop();
@@ -225,8 +225,6 @@ private:
     // parses the response and updates the vtx settings
     bool parse_frame_response(const uint8_t *buffer);
     bool parse_response_buffer(const uint8_t *buffer);
-    // get last reading from the fifo queue
-    bool get_readings(AP_VideoTX *vtx_dest);
 
     // command functions
     // request settings
