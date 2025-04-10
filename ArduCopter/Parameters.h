@@ -395,6 +395,9 @@ public:
         k_param_VTX_EX_FREQ,
         k_param_VTX_EX_POWER,
 
+        k_param_datatx_gnd_db,
+        k_param_datatx_sky_db,
+
         // the k_param_* space is 9-bits in size
         // 511: reserved
     };
@@ -499,6 +502,9 @@ public:
     AP_Int32 VTX_EX_ENABLE;
     AP_Int32 VTX_EX_FREQ;
     AP_Int32 VTX_EX_POWER;
+
+    AP_Int32 datatx_gnd_db;
+    AP_Int32 datatx_sky_db;
     // Note: keep initializers here in the same order as they are declared
     // above.
     Parameters()

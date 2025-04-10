@@ -88,93 +88,119 @@ bool AP_SmartAudio::init()
     return false;
 }
 
-#define MAV_CMD_USER_DEFINED_TX_SETTINGS 2000
+int AP_SmartAudio::data_update(void)
+{
+    enum ap_var_type param_type;
+    uint16_t param_flags;
+    vtxex_en = AP_Param::find("VTXEX_en", &param_type, &param_flags);
+    if (vtxex_en != nullptr && param_type == AP_PARAM_INT32)
+    {
+        //vtxex_en->set_and_save_by_name_ifchanged("VTXEX_en", 0);
+        AP_Int32* int32_param = static_cast<AP_Int32*>(vtxex_en);
+        tx_en = int32_param->get();
+    }else{
+        return -1;
+    }
+
+    vtxex_freq = AP_Param::find("VTXEX_freq", &param_type, &param_flags);
+    if (vtxex_freq != nullptr && param_type == AP_PARAM_INT32)
+    {
+        AP_Int32* int32_param = static_cast<AP_Int32*>(vtxex_freq);
+        tx_freq = int32_param->get();
+    }else{
+        return -2;
+    }
+
+    vtxex_power = AP_Param::find("VTXEX_pwr", &param_type, &param_flags);
+    if (vtxex_power != nullptr && param_type == AP_PARAM_INT32)
+    {
+        AP_Int32* int32_param = static_cast<AP_Int32*>(vtxex_power);
+        tx_power = int32_param->get();
+    }else{
+        return -3; 
+    }
+
+    datatx_gnd_db = AP_Param::find("DATATX_gnd_db", &param_type, &param_flags);
+    if (datatx_gnd_db != nullptr && param_type == AP_PARAM_INT32)
+    {
+        AP_Int32* int32_param = static_cast<AP_Int32*>(datatx_gnd_db);
+        data_tx_gnd_db = int32_param->get();
+    }else{
+        return -4; 
+    }
+
+    datatx_sky_db = AP_Param::find("DATATX_sky_db", &param_type, &param_flags);
+    if (datatx_sky_db != nullptr && param_type == AP_PARAM_INT32)
+    {
+        AP_Int32* int32_param = static_cast<AP_Int32*>(datatx_sky_db);
+        data_tx_sky_db = int32_param->get();
+    }else{
+        return -5; 
+    }
+    return 0;
+}
+
+const mavlink_channel_t mavlink_comm_tab[4] = {
+    MAVLINK_COMM_0,
+    MAVLINK_COMM_1,
+    MAVLINK_COMM_2,
+    MAVLINK_COMM_3,
+};
+
+int AP_SmartAudio::mavlink_command_long_tx(mavlink_command_long_t command_long)
+{
+    // Set target system and target component
+    command_long.target_system = 254; // target system ID
+    command_long.target_component = 2; // target component ID
+
+    // Set command ID
+    //command_long.command = 2000;
+
+    // Set confirmation count
+    command_long.confirmation = 0;
+    // Set parameters
+    // command_long.param1 = tx_en;
+    // command_long.param2 = tx_freq;
+    // command_long.param3 = tx_power;
+    // command_long.param4 = 0;
+    // command_long.param5 = 0;
+    // command_long.param6 = 0;
+    // command_long.param7 = 0;
+
+    for(int i=0;i<4;i++)
+    {   
+        // translated MAVLink translated
+        mavlink_channel_t mavlink_chan = mavlink_comm_tab[i]; // translated MAVLINK_COMM_0 translatedexample，translated
+        // Send MAVLink message
+        mavlink_msg_command_long_send(
+            mavlink_chan, 
+            command_long.target_system, // target system ID
+            command_long.target_component, // target component ID
+            command_long.command, // command ID
+            command_long.confirmation, // confirmation count
+            command_long.param1, // parameter 1
+            command_long.param2, // parameter 2
+            command_long.param3, // parameter 3
+            command_long.param4, // parameter 4
+            command_long.param5, // parameter 5
+            command_long.param6, // parameter 6B
+            command_long.param7 // parameter 7
+        );
+    }
+    return 0;
+}
+
 extern std::queue<mavlink_command_long_t> command_long_queue;
 void AP_SmartAudio::loop()
 {
     while (!hal.scheduler->is_system_initialized()) {
         hal.scheduler->delay(100);
     }
-
-    // enum ap_var_type param_type;
-    // uint16_t param_flags;
-    // const char* param_name = "VTXEX_freq";
-    // AP_Param* my_param = AP_Param::find(param_name, &param_type, &param_flags);
-    // if (my_param != nullptr) {
-    //     if (param_type == AP_PARAM_INT32) {
-    //         AP_Int32* int32_param = static_cast<AP_Int32*>(my_param);
-    //         int32_t param_value = int32_param->get();
-    //         hal.scheduler->delay(param_value);
-    //         debug("Read parameter %s: %ld", param_name, param_value);
-    //     } 
-    // }
-
-    enum ap_var_type param_type;
-    uint16_t param_flags;
-
-    // translated ID parameter
-    AP_Param* system_id_param = AP_Param::find("MAV_SYS_ID", &param_type, &param_flags);
-    uint8_t system_id = 0;
-    if (system_id_param != nullptr && param_type == AP_PARAM_INT8) {
-        AP_Int8* int8_param = static_cast<AP_Int8*>(system_id_param);
-        system_id = int8_param->get();
+    
+    while(data_update() < 0)
+    {
+        hal.scheduler->delay(100);
     }
-    (void)system_id;
-
-    // translated ID parameter
-    AP_Param* component_id_param = AP_Param::find("MAV_COMP_ID", &param_type, &param_flags);
-    uint8_t component_id = 0;
-    if (component_id_param != nullptr && param_type == AP_PARAM_INT8) {
-        AP_Int8* int8_param = static_cast<AP_Int8*>(component_id_param);
-        component_id = int8_param->get();
-    }
-    (void)component_id;
-    // translated
-    float tx_frequency = 5805; // translated
-    float tx_power = 1000;     // translated
-
-    // translated MAVLink translated
-    mavlink_command_long_t command_long;
-
-    // Set target system and target component
-    command_long.target_system = 254; // target system ID
-    command_long.target_component = 1; // target component ID
-
-    // Set command ID
-    command_long.command = MAV_CMD_USER_DEFINED_TX_SETTINGS;
-
-    // Set confirmation count
-    command_long.confirmation = 0;
-
-    // translatedcommandparameter，param1 translated，param2 translated
-    command_long.param1 = tx_frequency;
-    command_long.param2 = tx_power;
-
-    // translatedparametertranslated，translated 0
-    command_long.param3 = 0;
-    command_long.param4 = 0;
-    command_long.param5 = 0;
-    command_long.param6 = 0;
-    command_long.param7 = 0;
-
-     // translated MAVLink translated
-     mavlink_channel_t mavlink_chan = MAVLINK_COMM_0; // translated MAVLINK_COMM_0 translatedexample，translated
-    // Send MAVLink message
-    mavlink_msg_command_long_send(
-        mavlink_chan, // translated ID
-        command_long.target_system, // target system ID
-        command_long.target_component, // target component ID
-        command_long.command, // command ID
-        command_long.confirmation, // confirmation count
-        command_long.param1, // parameter 1
-        command_long.param2, // parameter 2
-        command_long.param3, // parameter 3
-        command_long.param4, // parameter 4
-        command_long.param5, // parameter 5
-        command_long.param6, // parameter 6B
-        command_long.param7 // parameter 7
-    );
-
 
     // allocate response buffer
     uint8_t _response_buffer[AP_SMARTAUDIO_MAX_PACKET_SIZE];
@@ -191,28 +217,77 @@ void AP_SmartAudio::loop()
             mavlink_command_long_t command = command_long_queue.front();
             command_long_queue.pop();
             // Handle COMMAND_LONG messages
-            if(command.target_component == 1)
+            if(command.target_component == 2)
             {
-                hal.scheduler->delay(100);
+                if(command.command == 61001/*MAV_CMD_SET_RADIO*/) // Set command ID
+                {
+                    if(tx_en != (uint32_t)command.param1)
+                    {
+                        tx_en = command.param1;
+                        if(tx_en == 0)
+                        {
+                            set_power(0); 
+                            set_frequency(tx_freq, true);
+                        }else
+                        {
+                            set_power(tx_power+0x80);
+                            set_frequency(tx_freq, false);
+                        }
+                    }
+                    if(tx_freq != (uint32_t)command.param2)
+                    {
+                        tx_freq = command.param2;
+                        if(tx_en > 0)
+                        {
+                            set_frequency(tx_freq, false);
+                        }
+                    }
+                    if(tx_power != (uint32_t)command.param3)
+                    {
+                        tx_power = command.param3;
+                        if(tx_en > 0)
+                        {
+                            set_power(tx_power+0x80);
+                            set_frequency(tx_freq, false);
+                        }
+                    }
+                    if(data_tx_gnd_db != (uint32_t)command.param4)
+                    {
+                        data_tx_gnd_db = command.param4;
+                    }
+                    if(data_tx_sky_db != (uint32_t)command.param5)
+                    {
+                        data_tx_sky_db = command.param5;
+                    }
+                    vtxex_en->set_and_save_by_name_ifchanged("VTXEX_en", tx_en);
+                    vtxex_freq->set_and_save_by_name_ifchanged("VTXEX_freq", tx_freq);
+                    vtxex_power->set_and_save_by_name_ifchanged("VTXEX_pwr", tx_power);
+                    datatx_gnd_db->set_and_save_by_name_ifchanged("DATATX_gnd_db", data_tx_gnd_db);
+                    datatx_sky_db->set_and_save_by_name_ifchanged("DATATX_sky_db", data_tx_sky_db);
+                    
+                    for(int i=0;i<4;i++)
+                    {
+                        mavlink_msg_command_ack_send(
+                            mavlink_comm_tab[i], //send to all MAVLink channels
+                            command.command, // command ID
+                            MAV_RESULT_ACCEPTED, // command execution result
+                            0, // execution result code
+                            0, // execution result description
+                            command.target_system, 
+                            command.target_component
+                        ); 
+                    }
+                } else if(command.command == 61000/*MAV_CMD_REQUEST_RADIO*/) // Request command ID
+                {
+                   command.param1 = tx_en;
+                   command.param2 = tx_freq;
+                   command.param3 = tx_power;
+                   command.param4 = data_tx_gnd_db;//gnd data tx power
+                   command.param5 = data_tx_sky_db;//sky data tx power
+                   mavlink_command_long_tx(command);
+                }
             }
         }
-
-        mavlink_chan = MAVLINK_COMM_0; // translated MAVLINK_COMM_0 translatedexample，translated
-        // Send MAVLink message
-        mavlink_msg_command_long_send(
-            mavlink_chan, // translated ID
-            command_long.target_system, // target system ID
-            command_long.target_component, // target component ID
-            command_long.command, // command ID
-            command_long.confirmation, // confirmation count
-            command_long.param1, // parameter 1
-            command_long.param2, // parameter 2
-            command_long.param3, // parameter 3
-            command_long.param4, // parameter 4
-            command_long.param5, // parameter 5
-            command_long.param6, // parameter 6B
-            command_long.param7 // parameter 7
-        );
 
         // when pending request and last request sended is timeout, take another packet to send
         if (!_is_waiting_response) {
@@ -660,6 +735,15 @@ void AP_SmartAudio::update_vtx_settings(const Settings& settings)
 
     // // make sure the configured values now reflect reality
     // vtx.set_defaults();
+
+    if(tx_en == 0)
+    {
+        set_power(0); 
+        set_frequency(tx_freq, true);
+    }else{
+        set_power(tx_power+0x80);
+        set_frequency(tx_freq, false);
+    }
 
     _initialised = true;
 

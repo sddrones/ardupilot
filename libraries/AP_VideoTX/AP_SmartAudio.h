@@ -193,6 +193,13 @@ private:
     Settings _vtx_states_buffer[2];
     Settings *_vtx_current_state;
 
+    AP_Param *vtxex_freq,*vtxex_power,*vtxex_en,*datatx_gnd_db,*datatx_sky_db;
+    uint32_t tx_freq; // tx frequency in MHz
+    uint32_t tx_power; // tx power in dBm
+    uint32_t tx_en;
+    uint32_t data_tx_gnd_db; // tx power in dBm for data transmission
+    uint32_t data_tx_sky_db; // tx power in dBm for data transmission
+
     // ready to go
     volatile bool _initialised;
 
@@ -258,5 +265,7 @@ private:
 
     void set_configuration_pending(bool pending) { _vtx_changes_pending = pending; }
     bool is_configuration_pending(){ return _vtx_changes_pending;}
+    int data_update(void);
+    int mavlink_command_long_tx(mavlink_command_long_t command_long);
 };
 #endif

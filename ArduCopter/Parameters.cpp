@@ -735,6 +735,9 @@ const AP_Param::Info Copter::var_info[] = {
     GSCALAR(VTX_EX_FREQ, "VTXEX_freq",         5805),
     GSCALAR(VTX_EX_POWER, "VTXEX_pwr",         800),
 
+    GSCALAR(datatx_gnd_db, "DATATX_gnd_db",         32),
+    GSCALAR(datatx_sky_db, "DATATX_sky_db",         32),
+
     // @Group:
     // @Path: Parameters.cpp
     GOBJECT(g2, "",  ParametersG2),
