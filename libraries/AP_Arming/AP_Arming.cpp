@@ -1770,10 +1770,13 @@ bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)
     {
         return false;
     }
+
+#if REDSUN_FENCE_ENABLED
     if(!(redsun_fence_checks(true)))
     {
         return false;
     }
+#endif
 
     running_arming_checks = true;  // so we show Arm: rather than Disarm: in messages
 

@@ -305,7 +305,9 @@ protected:
 #endif
     AP_Baro barometer;
     AA_Redsun_AT32F421 *redsun_AT32F421;
+#if REDSUN_FENCE_ENABLED
     AA_Redsun_Fence redsun_Fence;
+#endif
     Compass compass;
     AP_InertialSensor ins;
 #if HAL_BUTTON_ENABLED

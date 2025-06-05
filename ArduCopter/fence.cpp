@@ -19,7 +19,7 @@ void Copter::fence_check()
     if (!motors->armed()) {
         return;
     }
-
+#if REDSUN_FENCE_ENABLED
     static uint16_t fence_check_cnt = 0;
     if(fence_check_cnt ++ >= 25)
     {
@@ -61,6 +61,7 @@ void Copter::fence_check()
         // uint64_t execution_time = end_time - start_time;
         // gcs().send_text(MAV_SEVERITY_INFO, "Function execution time: %llu milliseconds", execution_time);
     }
+#endif
 
     // if there is a new breach take action
     if (new_breaches) {

@@ -18,10 +18,13 @@ void Copter::userhook_FastLoop()
 #ifdef USERHOOK_50HZLOOP
 AA_Redsun_AT32Serial *redsun_AT32Serial;
 AA_Redsun_Temperature *redsun_Temperature;
+#if REDSUN_FENCE_ENABLED
 const AA_Redsun_Fence &redsun_fence = AP::redsun_fence();
+#endif
 uint8_t isinit = 0;
 uint16_t cnt_50hz = 0;
 
+#if RGB_LED_WS2812
 void ws2812_1bit(uint32_t hh,uint32_t ll)
 {
     uint32_t h,l;
@@ -57,11 +60,11 @@ void ws2812(uint32_t rgb)
 	}
     hal.scheduler->restore_interrupts(nullptr);
 }
+#endif
 
 void Copter::userhook_50Hz()
 {
     float temp;
-    static uint8_t ws2812_sw = 0;
     AP_HAL::CANFrame canframe;
     const AP_HAL::CANFrame *canframe_tx = NULL;
     AP_HAL::CANIface::CanIOFlags canioflag;
@@ -80,6 +83,7 @@ void Copter::userhook_50Hz()
         I = (float)copter.g.Temperature_Ctrl_I/1000;
         D = (float)copter.g.Temperature_Ctrl_D/1000;
         redsun_Temperature = new AA_Redsun_Temperature(temperature,P,I,D);
+        #if REDSUN_FENCE_ENABLED
         if(redsun_fence.init() >= 0)
         {
             
@@ -87,12 +91,15 @@ void Copter::userhook_50Hz()
         {
            
         }
+        #endif
     }else
     {
         redsun_AT32Serial->get_airspeed(temp);
         if(cnt_50hz++ >= 50)
         {
             cnt_50hz = 0;
+            #if RGB_LED_WS2812
+            static uint8_t ws2812_sw = 0;
             switch(ws2812_sw)
             {
                 default:
@@ -101,9 +108,12 @@ void Copter::userhook_50Hz()
                 case 2:ws2812(255L<<0);break;//blue
             }
             ws2812_sw = (ws2812_sw+1) % 3;
+            #endif
         }
         redsun_Temperature->Period_callback();
+        #if REDSUN_FENCE_ENABLED
         redsun_Fence.period_callback();
+        #endif
     }
     if(hal.can[0] != nullptr)
     {
@@ -113,8 +123,10 @@ void Copter::userhook_50Hz()
         {
             if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
             {
+                #if RGB_LED_WS2812
                 cnt_50hz = 0;
                 ws2812(255L<<16);
+                #endif
             }
         }
     }
