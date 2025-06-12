@@ -166,26 +166,31 @@ int AP_SmartAudio::mavlink_command_long_tx(mavlink_command_long_t command_long)
     // command_long.param5 = 0;
     // command_long.param6 = 0;
     // command_long.param7 = 0;
-
-    for(int i=0;i<4;i++)
+    uint8_t channels[2];
+    channels[0] = gcs().get_channel_from_port_number(0);//USB MAVLink channel
+    channels[1] = gcs().get_channel_from_port_number(3);//telemetry MAVLink channel
+    for(int i=0;i<sizeof(channels);i++)
     {   
-        // translated MAVLink translated
-        mavlink_channel_t mavlink_chan = mavlink_comm_tab[i]; // translated MAVLINK_COMM_0 translatedexample，translated
-        // Send MAVLink message
-        mavlink_msg_command_long_send(
-            mavlink_chan, 
-            command_long.target_system, // target system ID
-            command_long.target_component, // target component ID
-            command_long.command, // command ID
-            command_long.confirmation, // confirmation count
-            command_long.param1, // parameter 1
-            command_long.param2, // parameter 2
-            command_long.param3, // parameter 3
-            command_long.param4, // parameter 4
-            command_long.param5, // parameter 5
-            command_long.param6, // parameter 6B
-            command_long.param7 // parameter 7
-        );
+        if(channels[i] != UINT8_MAX)
+        {
+            // Send MAVLink to USB and telemetry
+            mavlink_channel_t mavlink_chan = mavlink_comm_tab[channels[i]];
+            // Send MAVLink message
+            mavlink_msg_command_long_send(
+                mavlink_chan, 
+                command_long.target_system, // target system ID
+                command_long.target_component, // target component ID
+                command_long.command, // command ID
+                command_long.confirmation, // confirmation count
+                command_long.param1, // parameter 1
+                command_long.param2, // parameter 2
+                command_long.param3, // parameter 3
+                command_long.param4, // parameter 4
+                command_long.param5, // parameter 5
+                command_long.param6, // parameter 6B
+                command_long.param7 // parameter 7
+            );
+        }
     }
     return 0;
 }

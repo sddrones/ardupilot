@@ -24,6 +24,9 @@
 #include "AP_RCProtocol.h"
 #include "SoftSerial.h"
 
+#include <GCS_MAVLink/GCS.h>
+#include <libraries/GCS_MAVLink/include/mavlink/v2.0/common/mavlink.h>
+
 class AP_RCProtocol_SBUS : public AP_RCProtocol_Backend {
 public:
     AP_RCProtocol_SBUS(AP_RCProtocol &_frontend, bool inverted, uint32_t configured_baud);
@@ -35,6 +38,7 @@ public:
     
 private:
     void _process_byte(uint32_t timestamp_us, uint8_t byte);
+    int mavlink_command_long_tx(uint8_t *sbus_buf);
 
     bool inverted;
     SoftSerial ss;

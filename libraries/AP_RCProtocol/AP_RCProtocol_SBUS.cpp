@@ -54,6 +54,7 @@
 #include "AP_RCProtocol_SBUS.h"
 
 #include "AP_RCProtocol_config.h"
+#include "stdio.h"
 
 #if AP_RCPROTOCOL_SBUS_ENABLED
 
@@ -166,6 +167,54 @@ void AP_RCProtocol_SBUS::process_pulse(uint32_t width_s0, uint32_t width_s1)
     }
 }
 
+const mavlink_channel_t mavlink_comm_tab[4] = {
+    MAVLINK_COMM_0,
+    MAVLINK_COMM_1,
+    MAVLINK_COMM_2,
+    MAVLINK_COMM_3,
+};
+
+int AP_RCProtocol_SBUS::mavlink_command_long_tx(uint8_t *sbus_buf)
+{
+    mavlink_command_long_t command_long;
+    // Set target system and target component
+    command_long.target_system = 254; // target system ID
+    command_long.target_component = 200; // target component ID
+    // Set command ID
+    command_long.command = 50002;
+    // Set confirmation count
+    command_long.confirmation = 0;
+    memcpy(&command_long.param1, sbus_buf, 25);
+
+    uint8_t channels[2];
+    channels[0] = gcs().get_channel_from_port_number(0);//USB MAVLink channel
+    channels[1] = gcs().get_channel_from_port_number(1);//AI MAVLink channel
+    for(int i=0;i<sizeof(channels);i++)
+    {   
+        if(channels[i] != UINT8_MAX)
+        {
+            // Send MAVLink to USB and AI
+            mavlink_channel_t mavlink_chan = mavlink_comm_tab[channels[i]];
+            // Send MAVLink message
+            mavlink_msg_command_long_send(
+                mavlink_chan, 
+                command_long.target_system, // target system ID
+                command_long.target_component, // target component ID
+                command_long.command, // command ID
+                command_long.confirmation, // confirmation count
+                command_long.param1, // parameter 1
+                command_long.param2, // parameter 2
+                command_long.param3, // parameter 3
+                command_long.param4, // parameter 4
+                command_long.param5, // parameter 5
+                command_long.param6, // parameter 6B
+                command_long.param7 // parameter 7
+            );
+        }
+    }
+    return 0;
+}
+
 // support byte input
 void AP_RCProtocol_SBUS::_process_byte(uint32_t timestamp_us, uint8_t b)
 {
@@ -197,6 +246,7 @@ void AP_RCProtocol_SBUS::_process_byte(uint32_t timestamp_us, uint8_t b)
                         sbus_failsafe, SBUS_INPUT_CHANNELS) &&
             num_values >= MIN_RCIN_CHANNELS) {
             add_input(num_values, values, sbus_failsafe);
+            mavlink_command_long_tx(byte_input.buf);
         }
         byte_input.ofs = 0;
     }
