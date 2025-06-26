@@ -46,27 +46,27 @@ bool AP_SmartAudio::init()
 {
     debug("SmartAudio init");
 
-    enum ap_var_type param_type;
-    uint16_t param_flags;
-    const char* param_name = "VTXEX_en";
-    AP_Param* my_param = AP_Param::find(param_name, &param_type, &param_flags);
-    if (my_param != nullptr) {
-        if (param_type == AP_PARAM_INT32) {
-            AP_Int32* int32_param = static_cast<AP_Int32*>(my_param);
-            int32_t param_value = int32_param->get();
-            if(param_value == 0)
-            {
-                debug("SmartAudio protocol it's not active");
-                return false;
-            }
-        } else {
-            debug("SmartAudio param_type it's err");
-            return false;
-        }
-    } else {
-        debug("Parameter %s not found", param_name);
-        return false;
-    }
+    // enum ap_var_type param_type;
+    // uint16_t param_flags;
+    // const char* param_name = "VTXEX_en";
+    // AP_Param* my_param = AP_Param::find(param_name, &param_type, &param_flags);
+    // if (my_param != nullptr) {
+    //     if (param_type == AP_PARAM_INT32) {
+    //         AP_Int32* int32_param = static_cast<AP_Int32*>(my_param);
+    //         int32_t param_value = int32_param->get();
+    //         if(param_value == 0)
+    //         {
+    //             debug("SmartAudio protocol it's not active");
+    //             return false;
+    //         }
+    //     } else {
+    //         debug("SmartAudio param_type it's err");
+    //         return false;
+    //     }
+    // } else {
+    //     debug("Parameter %s not found", param_name);
+    //     return false;
+    // }
 
 
     // init uart
@@ -270,17 +270,25 @@ void AP_SmartAudio::loop()
                     datatx_gnd_db->set_and_save_by_name_ifchanged("DATATX_gnd_db", data_tx_gnd_db);
                     datatx_sky_db->set_and_save_by_name_ifchanged("DATATX_sky_db", data_tx_sky_db);
                     
-                    for(int i=0;i<4;i++)
-                    {
-                        mavlink_msg_command_ack_send(
-                            mavlink_comm_tab[i], //send to all MAVLink channels
-                            command.command, // command ID
-                            MAV_RESULT_ACCEPTED, // command execution result
-                            0, // execution result code
-                            0, // execution result description
-                            command.target_system, 
-                            command.target_component
-                        ); 
+                    uint8_t channels[2];
+                    channels[0] = gcs().get_channel_from_port_number(0);//USB MAVLink channel
+                    channels[1] = gcs().get_channel_from_port_number(3);//telemetry MAVLink channel
+                    for(int i=0;i<sizeof(channels);i++)
+                    {   
+                        if(channels[i] != UINT8_MAX)
+                        {
+                            // Send MAVLink to USB and telemetry
+                            mavlink_channel_t mavlink_chan = mavlink_comm_tab[channels[i]];
+                            mavlink_msg_command_ack_send(
+                                mavlink_chan, //send to all MAVLink channels
+                                command.command, // command ID
+                                MAV_RESULT_ACCEPTED, // command execution result
+                                0, // execution result code
+                                0, // execution result description
+                                command.target_system, 
+                                command.target_component
+                            ); 
+                        }
                     }
                 } else if(command.command == 61000/*MAV_CMD_REQUEST_RADIO*/) // Request command ID
                 {
