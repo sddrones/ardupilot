@@ -166,9 +166,10 @@ int AP_SmartAudio::mavlink_command_long_tx(mavlink_command_long_t command_long)
     // command_long.param5 = 0;
     // command_long.param6 = 0;
     // command_long.param7 = 0;
-    uint8_t channels[2];
+    uint8_t channels[3];
     channels[0] = gcs().get_channel_from_port_number(0);//USB MAVLink channel
     channels[1] = gcs().get_channel_from_port_number(3);//telemetry MAVLink channel
+    channels[2] = gcs().get_channel_from_port_number(1);//AI MAVLink channel
     for(int i=0;i<sizeof(channels);i++)
     {   
         if(channels[i] != UINT8_MAX)
@@ -270,9 +271,10 @@ void AP_SmartAudio::loop()
                     datatx_gnd_db->set_and_save_by_name_ifchanged("DATATX_gnd_db", data_tx_gnd_db);
                     datatx_sky_db->set_and_save_by_name_ifchanged("DATATX_sky_db", data_tx_sky_db);
                     
-                    uint8_t channels[2];
+                    uint8_t channels[3];
                     channels[0] = gcs().get_channel_from_port_number(0);//USB MAVLink channel
                     channels[1] = gcs().get_channel_from_port_number(3);//telemetry MAVLink channel
+                    channels[2] = gcs().get_channel_from_port_number(1);//AI MAVLink channel
                     for(int i=0;i<sizeof(channels);i++)
                     {   
                         if(channels[i] != UINT8_MAX)
