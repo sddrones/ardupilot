@@ -4926,8 +4926,15 @@ void GCS_MAVLINK::handle_command_long(const mavlink_message_t &msg)
     // decode packet
     mavlink_command_long_t packet;
     mavlink_msg_command_long_decode(&msg, &packet);
-    // translated
-    command_long_queue.push(packet);
+    if(packet.command >= 61000 && packet.command < 61005)
+    {
+        // Only enqueue messages from telemetry commands 61000...61004 to avoid watchdog resets from memory exhaustion when too many COMMAND_LONG messages arrive.
+        // Limit the queue to at most 99 entries to avoid excessive memory use.
+        if(command_long_queue.size() < 100)
+        {
+            command_long_queue.push(packet);
+        }
+    }
 #if AP_SCRIPTING_ENABLED
     AP_Scripting *scripting = AP_Scripting::get_singleton();
     if (scripting != nullptr && scripting->is_handling_command(packet.command)) {
