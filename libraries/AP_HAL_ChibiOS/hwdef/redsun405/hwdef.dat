@@ -180,7 +180,7 @@ SPIDEV ms5611    SPI3 DEVID2 MS5611_CS   MODE3   8*MHZ  8*MHZ
 
 define HAL_LOGGING_ENABLED 0
 
-define REDSUN_FENCE_ENABLED 1
+define REDSUN_FENCE_ENABLED 0
 define RGB_LED_WS2812 0
 
 define SERIAL2_PROTOCOL 49
@@ -188,6 +188,9 @@ define SERIAL2_BAUD 115
 
 # Do not allow reading flash from MAVFTP
 define AP_FILESYSTEM_SYS_FLASH_ENABLED 0
+
+# Allow reading crashdump.bin from MAVFTP
+# define AP_CRASHDUMP_ENABLED 1 
 
 # setup for OSD
 define OSD_ENABLED 1

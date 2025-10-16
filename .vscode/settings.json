@@ -91,7 +91,7 @@
         "*.cs": "cpp",
         "*.yml": "cpp"
     },
-    "cortex-debug.variableUseNaturalFormat": false,
+    "cortex-debug.variableUseNaturalFormat": true,
     "makefile.makePath": "make",
     "cmake.ignoreCMakeListsMissing": true
 }
