@@ -27,17 +27,6 @@
 extern const AP_HAL::HAL &hal;
 //static const AP_HAL::HAL& hal = AP_HAL::get_HAL();
 
-#define AT32F421_DEFAULT_CHIP_ID               (0x58)
-#define AT32F421_ADC_C_REG_L                   (0X00)
-#define AT32F421_ADC_C_REG_H                   (0X01)
-#define AT32F421_ADC_V_REG_L                   (0X02)
-#define AT32F421_ADC_V_REG_H                   (0X03)
-#define AT32F421_ADC_T_REG_L                   (0X04)
-#define AT32F421_ADC_T_REG_H                   (0X05)
-#define AT32F421_CHIP_ID_REG                   (0x06)  /* Chip ID Register */
-#define AT32F421_VIDEO_SWITCH_REG              (0X07)
-#define AT32F421_CRC8_REG                      (0X08)
-
 AA_Redsun_AT32F421::AA_Redsun_AT32F421()
 {
 }
@@ -92,6 +81,15 @@ uint16_t AA_Redsun_AT32F421::get_volt_adc()
         memcpy(&volt_adc, buf, sizeof(uint16_t));
     }
     return volt_adc;
+}
+
+bool AA_Redsun_AT32F421::write_register(uint8_t reg, uint8_t value, bool send_stop)
+{
+    if (!_dev) {
+        return false;
+    }
+    WITH_SEMAPHORE(_dev->get_semaphore());
+    return _dev->write_register(reg, value, send_stop);
 }
 
 bool AA_Redsun_AT32F421::_init()

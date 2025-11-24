@@ -90,6 +90,8 @@ public:
 
     static AP_Vehicle *get_singleton();
 
+    AA_Redsun_AT32F421 *get_redsun_at32f421() const { return redsun_AT32F421; }
+
     // setup() is called once during vehicle startup to initialise the
     // vehicle object and the objects it contains.  The
     // AP_HAL_MAIN_CALLBACKS pragma creates a main(...) function

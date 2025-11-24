@@ -267,5 +267,14 @@ private:
     bool is_configuration_pending(){ return _vtx_changes_pending;}
     int data_update(void);
     int mavlink_command_long_tx(mavlink_command_long_t command_long);
+
+#if AP_RC_CHANNEL_ENABLED
+    void update_sbus_timeout(uint32_t now);
+    bool _sbus_timeout_active = false;
+    uint32_t _sbus_monitor_start_ms = 0;
+#endif
+
+    bool write_at32f421_register(uint8_t reg, uint8_t value, bool send_stop = true);
+    void handle_sbus_timeout_change(bool timed_out);
 };
 #endif

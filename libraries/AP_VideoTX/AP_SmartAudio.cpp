@@ -23,6 +23,13 @@
 #include <libraries/GCS_MAVLink/include/mavlink/v2.0/common/mavlink.h>
 #include <AP_HAL/AP_HAL.h>
 #include <queue>
+#include <AP_Vehicle/AP_Vehicle.h>
+#include <AA_Redsun/AA_Redsun_AT32F421.h>
+
+#if AP_RC_CHANNEL_ENABLED
+#include <RC_Channel/RC_Channel.h>
+#include <AP_RCProtocol/AP_RCProtocol.h>
+#endif
 
 #if AP_SMARTAUDIO_ENABLED
 
@@ -219,6 +226,10 @@ void AP_SmartAudio::loop()
         // now time to control loop switching
         uint32_t now = AP_HAL::millis();
 
+#if AP_RC_CHANNEL_ENABLED && defined(AP_RCPROTOCOL_SBUS_ENABLED) && AP_RCPROTOCOL_SBUS_ENABLED
+        update_sbus_timeout(now);
+#endif
+
         if (!command_long_queue.empty()) {
             mavlink_command_long_t command = command_long_queue.front();
             command_long_queue.pop();
@@ -371,6 +382,104 @@ void AP_SmartAudio::loop()
             }
         }
     }
+}
+
+#if AP_RC_CHANNEL_ENABLED
+void AP_SmartAudio::update_sbus_timeout(const uint32_t now)
+{
+#if AP_RCPROTOCOL_ENABLED
+    const AP_RCProtocol::rcprotocol_t detected = AP::RC().protocol_detected();
+#else
+    constexpr AP_RCProtocol::rcprotocol_t detected = AP_RCProtocol::NONE;
+#endif
+
+    bool monitoring_sbus = false;
+#if defined(AP_RCPROTOCOL_SBUS_ENABLED) && AP_RCPROTOCOL_SBUS_ENABLED
+    monitoring_sbus = monitoring_sbus || (detected == AP_RCProtocol::SBUS);
+#endif
+#if defined(AP_RCPROTOCOL_SBUS_NI_ENABLED) && AP_RCPROTOCOL_SBUS_NI_ENABLED
+    monitoring_sbus = monitoring_sbus || (detected == AP_RCProtocol::SBUS_NI);
+#endif
+#if defined(AP_RCPROTOCOL_FASTSBUS_ENABLED) && AP_RCPROTOCOL_FASTSBUS_ENABLED
+    monitoring_sbus = monitoring_sbus || (detected == AP_RCProtocol::FASTSBUS);
+#endif
+
+#if defined(AP_RCPROTOCOL_SBUS_ENABLED) && AP_RCPROTOCOL_SBUS_ENABLED
+    if (!monitoring_sbus && detected == AP_RCProtocol::NONE) {
+        monitoring_sbus = true;
+    }
+#else
+    monitoring_sbus = true;
+#endif
+
+    if (!monitoring_sbus) {
+        if (_sbus_timeout_active) {
+            _sbus_timeout_active = false;
+            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "SmartAudio: SBUS monitoring stopped");
+        }
+        _sbus_monitor_start_ms = 0;
+        return;
+    }
+
+    if (_sbus_monitor_start_ms == 0U) {
+        _sbus_monitor_start_ms = now;
+    }
+
+    static constexpr uint32_t sbus_timeout_ms = 300U;
+
+    bool timed_out = false;
+    const uint32_t last_input = rc().last_input_ms();
+    if (last_input == 0U) {
+        handle_sbus_timeout_change(true);
+    } else if (now >= last_input) {
+        timed_out = (now - last_input) > sbus_timeout_ms;
+        if (!timed_out) {
+            _sbus_monitor_start_ms = now;
+        }
+        handle_sbus_timeout_change(timed_out);
+    }
+
+    if (timed_out != _sbus_timeout_active) {
+        _sbus_timeout_active = timed_out;
+        if (timed_out) {
+            GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "SmartAudio: SBUS timeout");
+        } else {
+            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "SmartAudio: SBUS restored");
+        }
+    }
+}
+#endif
+
+void AP_SmartAudio::handle_sbus_timeout_change(bool timed_out)
+{
+#if AP_VEHICLE_ENABLED
+    const uint8_t desired_state = timed_out ? 0U : 1U;
+    if (!write_at32f421_register(AT32F421_VIDEO_ON_OFF_REG, desired_state)) {
+        debug("SmartAudio: AT32F421 write failed");
+    }
+#else
+    UNUSED(timed_out);
+#endif
+}
+
+bool AP_SmartAudio::write_at32f421_register(uint8_t reg, uint8_t value, bool send_stop)
+{
+#if AP_VEHICLE_ENABLED
+    AP_Vehicle *vehicle = AP::vehicle();
+    if (vehicle == nullptr) {
+        return false;
+    }
+    AA_Redsun_AT32F421 *sensor = vehicle->get_redsun_at32f421();
+    if (sensor == nullptr) {
+        return false;
+    }
+    return sensor->write_register(reg, value, send_stop);
+#else
+    UNUSED(reg);
+    UNUSED(value);
+    UNUSED(send_stop);
+    return false;
+#endif
 }
 
 // send requests to the VTX to match the configured VTX parameters
