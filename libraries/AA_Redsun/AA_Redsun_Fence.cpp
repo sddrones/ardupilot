@@ -333,8 +333,27 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
         return ret;//translated
     }
     //translated！translated，translated，translated。
-    for(;fence != nullptr;)
+    // translated，translatedFlashtranslated
+    uint32_t visited_count = 0;
+    const uint32_t MAX_FENCE_COUNT = 1000;  // translated，translated
+    uint32_t prev_fence_addr = (uint32_t)fence;  // translatedfencetranslated
+    uint32_t start_fence_addr = (uint32_t)fence;  // translated
+    
+    for(;fence != nullptr && visited_count < MAX_FENCE_COUNT;)
     {
+        visited_count++;
+        uint32_t current_fence_addr = (uint32_t)fence;
+        
+        // translated（translated）
+        if (visited_count > 1 && current_fence_addr == start_fence_addr) {
+            return true;  // translated，translated
+        }
+        
+        // translated（translated）
+        if (visited_count > 1 && current_fence_addr <= prev_fence_addr) {
+            return true;  // translated，translated
+        }
+        prev_fence_addr = current_fence_addr;
         switch(fence->type)
         {
             case Fence_Type_Point:
@@ -409,9 +428,9 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
             break;//translated
         }
     }
-    if(fence_check_flag > 0)
+    if(fence_check_flag > 0 || visited_count >= MAX_FENCE_COUNT)
     {
-        ret = true;
+        ret = true;//translatedfencetranslated，translatedtrue
     }else
     {
         ret = false;
@@ -432,8 +451,33 @@ int AA_Redsun_Fence::get_fence_file_size() const
         return -1;//translated
     }
  
-    for(;fence != nullptr;)
+    // translated，translatedFlashtranslated
+    uint32_t visited_count = 0;
+    const uint32_t MAX_FENCE_COUNT = 1000;  // translated，translated
+    uint32_t prev_fence_addr = (uint32_t)fence;  // translatedfencetranslated
+    uint32_t start_fence_addr = (uint32_t)fence;  // translated
+    
+    for(;fence != nullptr && visited_count < MAX_FENCE_COUNT;)
     {
+        visited_count++;
+        uint32_t current_fence_addr = (uint32_t)fence;
+        
+        // translated（translated）
+        if (visited_count > 1 && current_fence_addr == start_fence_addr) {
+            if(file_size > 0) {
+                return file_size;  // translated
+            }
+            break;  // translated，translated
+        }
+        
+        // translated（translated）
+        if (visited_count > 1 && current_fence_addr <= prev_fence_addr) {
+            if(file_size > 0) {
+                return file_size;  // translated
+            }
+            break;  // translated，translated
+        }
+        prev_fence_addr = current_fence_addr;
         switch(fence->type)
         {
             case Fence_Type_Point:
