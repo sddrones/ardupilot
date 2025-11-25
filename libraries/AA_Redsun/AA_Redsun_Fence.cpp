@@ -289,9 +289,26 @@ bool AA_Redsun_Fence::isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& po
         const GPSPoint& v2 = polygon[(i + 1) % size];
 
         // translated
-        if ((v1.latitude > point.latitude)!= (v2.latitude > point.latitude) &&
-            point.longitude < (v2.longitude - v1.longitude) * (point.latitude - v1.latitude) / (v2.latitude - v1.latitude) + v1.longitude) {
-            intersectionCount++;
+        // translated：translatedetc.（translated），translated
+        float delta_lat = v2.latitude - v1.latitude;
+        if (fabsf(delta_lat) < 1e-6f) {
+            // translated：translated
+            // translatedetc.translated，translated，translated
+            float delta_lat_point = point.latitude - v1.latitude;
+            if (fabsf(delta_lat_point) < 1e-6f) {
+                // translated，translated
+                if ((v1.longitude <= point.longitude && point.longitude <= v2.longitude) ||
+                    (v2.longitude <= point.longitude && point.longitude <= v1.longitude)) {
+                    intersectionCount++;
+                }
+            }
+            // translatedetc.translated，translated，translated
+        } else {
+            // translated：translated
+            if ((v1.latitude > point.latitude) != (v2.latitude > point.latitude) &&
+                point.longitude < (v2.longitude - v1.longitude) * (point.latitude - v1.latitude) / delta_lat + v1.longitude) {
+                intersectionCount++;
+            }
         }
     }
     ret = intersectionCount % 2 == 1;
