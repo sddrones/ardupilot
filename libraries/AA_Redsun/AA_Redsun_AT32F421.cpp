@@ -61,6 +61,9 @@ void AA_Redsun_AT32F421::init()
 
 uint16_t AA_Redsun_AT32F421::get_current_adc()
 {
+    if (!_dev) {
+        return current_adc;
+    }
     uint8_t buf[2];
     WITH_SEMAPHORE(_dev->get_semaphore());
     if(_dev->read_registers(AT32F421_ADC_C_REG_L, buf, sizeof(buf)))
@@ -73,6 +76,9 @@ uint16_t AA_Redsun_AT32F421::get_current_adc()
 
 uint16_t AA_Redsun_AT32F421::get_volt_adc()
 {
+    if (!_dev) {
+        return volt_adc;
+    }
     uint8_t buf[2];
     WITH_SEMAPHORE(_dev->get_semaphore());
     if(_dev->read_registers(AT32F421_ADC_V_REG_L, buf, sizeof(buf)))
@@ -139,6 +145,12 @@ void AA_Redsun_AT32F421::_timer(void)
     // }
     //WITH_SEMAPHORE(_dev->get_semaphore());
     //GCS_SEND_TEXT(MAV_SEVERITY_INFO, "\nAT32F421 write i2c:%d\n",crc);
+    
+    // translated，translated
+    if (!_dev || !hal.rcin) {
+        return;
+    }
+    
     if(hal.rcin->read(6) != old_rc7)
     {
         old_rc7 = hal.rcin->read(6);

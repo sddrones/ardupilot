@@ -478,7 +478,7 @@ AA_Redsun_Fence::~AA_Redsun_Fence()
 {
     if(fifo_read_buf != nullptr)
     {
-        free(fifo_read_buf);
+        delete[] fifo_read_buf;
     }
     //LOG_INFO(MAV_SEVERITY_INFO, "AA_Redsun_Fence::~AA_Redsun_Fence()\n");
 }

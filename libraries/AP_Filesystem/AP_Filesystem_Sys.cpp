@@ -92,7 +92,7 @@ int32_t AP_Filesystem_Sys::write(int fd, const void *buf, uint32_t count)
     {
         if(aa_redsun_fence.fifo_read_buf == nullptr)
         {
-            aa_redsun_fence.fifo_read_buf = new uint8_t[FIFO_READ_BUF_MAX];
+            aa_redsun_fence.fifo_read_buf = new uint8_t[FIFO_READ_BUF_MAX+4];
         }
         if(aa_redsun_fence.check_fence_empty() == false)
         {
