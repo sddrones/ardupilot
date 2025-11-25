@@ -1601,7 +1601,7 @@ bool AP_Arming::redsun_fence_checks(bool display_failure)
     {
        if(redsun_fence.is_data_available)
        {
-            if(redsun_fence.isPointInsideNoFlyZone(latitude,longitude,altitude))
+            if(redsun_fence.isPointInsideNoFlyZone(latitude,longitude,altitude,true))
             {
                 check_failed(display_failure, "err");
                 gcs().send_text(MAV_SEVERITY_INFO, "%f %f %f",latitude,longitude,altitude);

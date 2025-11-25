@@ -180,7 +180,8 @@ SPIDEV ms5611    SPI3 DEVID2 MS5611_CS   MODE3   8*MHZ  8*MHZ
 
 define HAL_LOGGING_ENABLED 0
 
-define REDSUN_FENCE_ENABLED 0
+define REDSUN_FENCE_ENABLED 0    #1translated
+#define FLASH_READOUT_PROTECTION #Lock flash readout protection after uploading the no-fly-zone file
 define RGB_LED_WS2812 0
 
 define SERIAL2_PROTOCOL 49

@@ -14,6 +14,16 @@ uint16_t AA_Redsun_Fence::period_cnt;
 uint32_t AA_Redsun_Fence::offset_addr;
 uint8_t *AA_Redsun_Fence::fifo_read_buf;
 uint16_t AA_Redsun_Fence::sys_crc;
+// translatedisPointInsideNoFlyZonetranslatedInitialize
+float AA_Redsun_Fence::pending_lat = 0.0f;
+float AA_Redsun_Fence::pending_lng = 0.0f;
+float AA_Redsun_Fence::pending_alt = 0.0f;
+bool AA_Redsun_Fence::has_pending_request = false;
+bool AA_Redsun_Fence::last_result = true;  // translated（translatedsafe）
+bool AA_Redsun_Fence::result_ready = false;  // translated
+HAL_Semaphore AA_Redsun_Fence::sem;
+HAL_BinarySemaphore *AA_Redsun_Fence::request_sem = nullptr;
+HAL_BinarySemaphore *AA_Redsun_Fence::result_sem = nullptr;
 
 // table of user settable parameters
 // const AP_Param::GroupInfo AA_Redsun_Fence::var_info[] = {
@@ -142,9 +152,11 @@ bool AA_Redsun_Fence::fence_write(uint8_t *buf,uint32_t len,uint32_t offset) con
     bool ret = true;
     if(offset == 0)
     {  
+        #ifdef FLASH_READOUT_PROTECTION
         //gcs().send_text(MAV_SEVERITY_INFO,"Set_ReadOut_Protection_Level()");
         Set_ReadOut_Protection_Level();
         //gcs().send_text(MAV_SEVERITY_INFO,"Set_ReadOut_Protection_Level() OK");
+        #endif
         fifo.reset();
     }
     // translated
@@ -185,6 +197,16 @@ AA_Redsun_Fence::AA_Redsun_Fence(/* args */)
 
 AA_Redsun_Fence::AA_Redsun_Fence(bool create_thread)
 {
+    // Initializetranslated（translatedInitialize）
+    if (request_sem == nullptr) {
+        request_sem = new HAL_BinarySemaphore(false);  // falsetranslated
+    }
+    
+    // Initializetranslated（translatedInitialize）
+    if (result_sem == nullptr) {
+        result_sem = new HAL_BinarySemaphore(false);  // falsetranslated
+    }
+    
     if(create_thread)
     {
         if (!hal.scheduler->thread_create(FUNCTOR_BIND_MEMBER(&AA_Redsun_Fence::thread_ftp_write, void),
@@ -199,8 +221,49 @@ void AA_Redsun_Fence::thread_ftp_write(void)
     sys_crc = get_system_crc();
     while(true)
     {
-        hal.scheduler->delay(200);
-        //gcs().send_text(MAV_SEVERITY_INFO, "crc: %04x", sys_crc);
+        // translatedetc.translated，translated，translated
+        if (request_sem != nullptr) {
+            request_sem->wait_blocking();  // translatedetc.translated
+        } else {
+            // translatedInitialize，translated
+            hal.scheduler->delay(200);
+        }
+        
+        // translatedisPointInsideNoFlyZonetranslated
+        bool need_process = false;
+        float lat_to_process = 0.0f;
+        float lng_to_process = 0.0f;
+        float alt_to_process = 0.0f;
+        
+        {
+            // translated
+            WITH_SEMAPHORE(sem);
+            if (has_pending_request) {
+                need_process = true;
+                lat_to_process = pending_lat;
+                lng_to_process = pending_lng;
+                alt_to_process = pending_alt;
+                has_pending_request = false;  // translated
+            }
+        }
+        
+        // translated，translated
+        if (need_process) {
+            // translated
+            bool result = _isPointInsideNoFlyZone_impl(lat_to_process, lng_to_process, alt_to_process);
+            
+            // translatedetc.translated
+            {
+                WITH_SEMAPHORE(sem);
+                last_result = result;
+                result_ready = true;  // translated
+            }
+            
+            // translated，translatedetc.translated
+            if (result_sem != nullptr) {
+                result_sem->signal();
+            }
+        }
     }
 }
 
@@ -316,7 +379,8 @@ bool AA_Redsun_Fence::isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& po
     return ret;
 }
 
-bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) const
+// translated：translated
+bool AA_Redsun_Fence::_isPointInsideNoFlyZone_impl(float lat,float lng,float alt) const
 {
     uint32_t crc_len = 0;
     uint16_t fence_check_flag = 0;
@@ -436,6 +500,51 @@ bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt) cons
         ret = false;
     }
     return ret;
+}
+
+// translated：translated，translatedparametertranslated
+// wait_for_result: true=etc.translated, false=translated（translated）
+bool AA_Redsun_Fence::isPointInsideNoFlyZone(float lat,float lng,float alt, bool wait_for_result) const
+{
+    bool result;
+    
+    {
+        // translated
+        // translated
+        WITH_SEMAPHORE(sem);
+        
+        // translatedparameter
+        pending_lat = lat;
+        pending_lng = lng;
+        pending_alt = alt;
+        has_pending_request = true;
+        result_ready = false;  // translated
+        
+        // translated（translated）
+        result = last_result;
+    }  // translated sem translated（WithSemaphore translated）
+    
+    // translated，translated
+    // translated sem translated，translatedsafetranslated
+    if (request_sem != nullptr) {
+        request_sem->signal();
+    }
+    
+    // translatedetc.translated
+    if (wait_for_result && result_sem != nullptr) {
+        // etc.translated，translated1000ms（1translated），translatedetc.translated
+        if (result_sem->wait(1000000)) {  // waitparametertranslated，1000000translated=1translated
+            // translated，translated
+            WITH_SEMAPHORE(sem);
+            result = last_result;
+        } else {
+            // translated，translated
+            // result translated last_result translated
+        }
+    }
+    
+    // translated
+    return result;
 }
 
 int AA_Redsun_Fence::get_fence_file_size() const

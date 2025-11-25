@@ -58,6 +58,16 @@ private:
     static AA_Redsun_Fence *_singleton;
     static AA_Redsun_FIFO fifo;
     static uint16_t sys_crc;
+    // translatedisPointInsideNoFlyZonetranslated
+    static float pending_lat;      // translated
+    static float pending_lng;      // translated
+    static float pending_alt;      // translated
+    static bool has_pending_request;  // translated
+    static bool last_result;       // translated
+    static bool result_ready;      // translated（translatedetc.translated）
+    static HAL_Semaphore sem;      // translatedsafetranslated（translated）
+    static HAL_BinarySemaphore *request_sem;  // translated（translated）
+    static HAL_BinarySemaphore *result_sem;  // translated（translatedetc.translated）
 public:
     static AA_Redsun_Fence *get_singleton() {
         return _singleton;
@@ -71,8 +81,12 @@ public:
     static bool is_data_available;
     uint16_t crc16_ibm(uint8_t *data, uint32_t length) const;
     bool isPointInsidePolygon(GPSPoint *polygon, const GPSPoint& point,uint16_t size) const;
-    bool isPointInsideNoFlyZone(float lat,float lng,float alt) const;
+    bool isPointInsideNoFlyZone(float lat,float lng,float alt, bool wait_for_result = false) const;
     bool isPointInSideRally(GPSPointAndDistance *point_rally,const GPSPoint& point,uint16_t size) const;
+private:
+    // translated：translated
+    bool _isPointInsideNoFlyZone_impl(float lat, float lng, float alt) const;
+public:
     float distance_between_two_points_simple(float lat_1, float lng_1, float lat_2, float lng_2) const;
     bool erase_sector(uint32_t page) const;
     bool check_fence_empty(void) const;
