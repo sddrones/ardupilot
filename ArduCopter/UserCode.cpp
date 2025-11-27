@@ -65,10 +65,6 @@ void ws2812(uint32_t rgb)
 void Copter::userhook_50Hz()
 {
     float temp;
-    AP_HAL::CANFrame canframe;
-    const AP_HAL::CANFrame *canframe_tx = NULL;
-    AP_HAL::CANIface::CanIOFlags canioflag;
-    uint64_t time;
     
     // put your 50Hz code here
     if(isinit == 0)
@@ -115,6 +111,11 @@ void Copter::userhook_50Hz()
         redsun_Fence.period_callback();
         #endif
     }
+    #if 0//CAN test. If CAN is not configured this can cause a crash and reset.
+    AP_HAL::CANFrame canframe;
+    const AP_HAL::CANFrame *canframe_tx = NULL;
+    AP_HAL::CANIface::CanIOFlags canioflag;
+    uint64_t time;
     if(hal.can[0] != nullptr)
     {
         bool read_sel,write_sel;
@@ -130,6 +131,7 @@ void Copter::userhook_50Hz()
             }
         }
     }
+    #endif
 }
 #endif
 
