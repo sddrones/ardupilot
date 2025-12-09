@@ -331,7 +331,8 @@ void HAL_ChibiOS::run(int argc, char * const argv[], Callbacks* callbacks) const
 #if HAL_USE_SERIAL_USB == TRUE
     usb_initialise();
 #endif
-
+    // Set BAT_OUT_EN pin (PA2) to high level
+    palSetLine(HAL_GPIO_PIN_BAT_OUT_EN);
 #ifdef HAL_STDOUT_SERIAL
     //STDOUT Initialisation
     SerialConfig stdoutcfg =
