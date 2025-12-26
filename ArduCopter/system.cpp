@@ -55,6 +55,12 @@ void Copter::init_ardupilot()
 
     redsun_AT32F421 = AA_Redsun_AT32F421::probe(std::move(GET_I2C_DEVICE(HAL_REDSUN_AT32F421_BUS, HAL_REDSUN_AT32F421_I2C_ADDR)));
 
+    // Initialize the LED parameter system
+    redsun_LED = new AA_Redsun_LED();
+    if (redsun_LED != nullptr) {
+        redsun_LED->init();
+    }
+
 #if OSD_ENABLED == ENABLED
     osd.init();
 #endif

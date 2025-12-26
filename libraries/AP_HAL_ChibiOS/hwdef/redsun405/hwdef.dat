@@ -176,8 +176,8 @@ SPIDEV bmp280    SPI3 DEVID1 BMP280_CS   MODE3  10*MHZ 10*MHZ
 SPIDEV ms5611    SPI3 DEVID2 MS5611_CS   MODE3   8*MHZ  8*MHZ
 
 # filesystem setup on sdcard
-define HAL_OS_FATFS_IO 1
-define HAL_LOGGING_ENABLED 1
+#define HAL_OS_FATFS_IO 1
+#define HAL_LOGGING_ENABLED 1
 #define AP_SCRIPTING_ENABLED 0 #1Enable scripting; flash must be larger than 1 MB.
 
 define REDSUN_FENCE_ENABLED 0    #1translated

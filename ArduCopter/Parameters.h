@@ -725,6 +725,9 @@ public:
     AP_Float pldp_range_finder_minimum_m;
     AP_Float pldp_delay_s;
     AP_Float pldp_descent_speed_ms;
+
+    // LED parameters
+    AA_Redsun_LED_Params led_params;
 };
 
 extern const AP_Param::Info        var_info[];

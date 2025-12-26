@@ -110,6 +110,11 @@ void Copter::userhook_50Hz()
         #if REDSUN_FENCE_ENABLED
         redsun_Fence.period_callback();
         #endif
+        
+        // Update LED parameter sending（automatically send five times at power-on）
+        if (copter.redsun_LED != nullptr) {
+            copter.redsun_LED->update();
+        }
     }
     #if 0//CAN test. If CAN is not configured this can cause a crash and reset.
     AP_HAL::CANFrame canframe;

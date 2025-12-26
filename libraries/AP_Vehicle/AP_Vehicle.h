@@ -70,6 +70,7 @@
 #include <Filter/LowPassFilter.h>
 #include <AP_KDECAN/AP_KDECAN.h>
 #include <Filter/AP_Filter.h>
+#include <AA_Redsun/AA_Redsun_LED.h>
 
 class AP_DDS_Client;
 
@@ -307,6 +308,7 @@ protected:
 #endif
     AP_Baro barometer;
     AA_Redsun_AT32F421 *redsun_AT32F421;
+    AA_Redsun_LED *redsun_LED;
 #if REDSUN_FENCE_ENABLED
     AA_Redsun_Fence redsun_Fence;
 #endif
