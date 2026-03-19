@@ -4923,6 +4923,7 @@ void GCS_MAVLINK::convert_COMMAND_LONG_to_COMMAND_INT(const mavlink_command_long
 
 
 std::queue<mavlink_command_long_t> command_long_queue;
+std::queue<mavlink_command_long_t> command_long_queue_all;
 void GCS_MAVLINK::handle_command_long(const mavlink_message_t &msg)
 {
     // decode packet
@@ -4936,6 +4937,10 @@ void GCS_MAVLINK::handle_command_long(const mavlink_message_t &msg)
         {
             command_long_queue.push(packet);
         }
+    }
+    if(command_long_queue_all.size() < 100)
+    {
+        command_long_queue_all.push(packet);
     }
 #if AP_SCRIPTING_ENABLED
     AP_Scripting *scripting = AP_Scripting::get_singleton();
