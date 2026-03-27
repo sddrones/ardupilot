@@ -65,6 +65,7 @@ private:
     uint8_t crc8(uint8_t *data, uint32_t length);
     int send_command_long(mavlink_command_long_t *cmd);
     int at32_command_long(mavlink_command_long_t *cmd);
+    uint32_t crc32_calculate(const uint8_t *data, uint32_t len);
 
     AP_HAL::OwnPtr<AP_HAL::Device> _dev;
     //AA_Redsun_AT32F421 *sensor;
