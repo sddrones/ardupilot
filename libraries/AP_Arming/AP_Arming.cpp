@@ -1587,35 +1587,6 @@ bool AP_Arming::redsun_string_checks(bool display_failure)
     return false;
 }
 
-bool AP_Arming::redsun_fence_checks(bool display_failure)
-{
-    bool ret = false;//translatedGPStranslated
-    const AA_Redsun_Fence &redsun_fence = AP::redsun_fence();
-    const AP_GPS& gps = AP::gps();
-    bool isGpsHealthy = gps.is_healthy();
-    Location position = gps.location(0);//primary_instance
-    float latitude = (float)position.lat/1e7;
-    float longitude = (float)position.lng/1e7;
-    float altitude = (float)position.alt/1e7;
-    if(isGpsHealthy)
-    {
-       if(redsun_fence.is_data_available)
-       {
-            if(redsun_fence.isPointInsideNoFlyZone(latitude,longitude,altitude,true))
-            {
-                check_failed(display_failure, "err");
-                gcs().send_text(MAV_SEVERITY_INFO, "%f %f %f",latitude,longitude,altitude);
-                ret = false;//translated
-            }else
-            {
-                //gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks ok");
-                ret = true;
-            }
-       }
-    }
-    return ret;
-}
-
 bool AP_Arming::pre_arm_checks(bool report)
 {
 #if !APM_BUILD_COPTER_OR_HELI
@@ -1770,13 +1741,6 @@ bool AP_Arming::arm(AP_Arming::Method method, const bool do_arming_checks)
     {
         return false;
     }
-
-#if REDSUN_FENCE_ENABLED
-    if(!(redsun_fence_checks(true)))
-    {
-        return false;
-    }
-#endif
 
     running_arming_checks = true;  // so we show Arm: rather than Disarm: in messages
 

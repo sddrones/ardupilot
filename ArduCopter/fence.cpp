@@ -19,49 +19,6 @@ void Copter::fence_check()
     if (!motors->armed()) {
         return;
     }
-#if REDSUN_FENCE_ENABLED
-    static uint16_t fence_check_cnt = 0;
-    if(fence_check_cnt ++ >= 25)
-    {
-        fence_check_cnt = 0;
-        // uint64_t start_time, end_time;
-        // // translated
-        // start_time = millis();
-        // //hal.gpio->write(HAL_GPIO_A_LED_PIN, HAL_GPIO_LED_ON);
-
-        const AA_Redsun_Fence &redsun_fence = AP::redsun_fence();
-        //const AP_GPS& gps = AP::gps();
-        bool isGpsHealthy = gps.is_healthy();
-        Location position = gps.location(0);//primary_instance
-        float latitude = (float)position.lat/1e7;
-        float longitude = (float)position.lng/1e7;
-        float altitude = (float)position.alt/1e7;
-        if(isGpsHealthy)
-        {
-            if(redsun_fence.is_data_available)
-            {
-                    if(redsun_fence.isPointInsideNoFlyZone(latitude,longitude,altitude))
-                    {
-                        gcs().send_text(MAV_SEVERITY_INFO, "%f %f %f",latitude,longitude,altitude);
-                        set_mode(Mode::Number::LAND, ModeReason::FENCE_BREACHED);//translated，translated。
-                    }else
-                    {
-                        //gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks ok");
-                    }
-            }
-        }else
-        {
-            //gcs().send_text(MAV_SEVERITY_INFO, "redsun_fence_checks no gps !!!");
-            set_mode(Mode::Number::LAND, ModeReason::FENCE_BREACHED);//translatedGPS，translated。
-        }
-        // //hal.gpio->write(HAL_GPIO_A_LED_PIN, HAL_GPIO_LED_OFF);
-        // // translated
-        // end_time = millis();
-        // // translated（translatedmilliseconds）
-        // uint64_t execution_time = end_time - start_time;
-        // gcs().send_text(MAV_SEVERITY_INFO, "Function execution time: %llu milliseconds", execution_time);
-    }
-#endif
 
     // if there is a new breach take action
     if (new_breaches) {

@@ -1,31 +1,7 @@
-/*
-   This program is free software: you can redistribute it and/or modify
-   it under the terms of the GNU General Public License as published by
-   the Free Software Foundation, either version 3 of the License, or
-   (at your option) any later version.
-
-   This program is distributed in the hope that it will be useful,
-   but WITHOUT ANY WARRANTY; without even the implied warranty of
-   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-   GNU General Public License for more details.
-
-   You should have received a copy of the GNU General Public License
-   along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-/*
- *   NMEA Sensor driver for VHW ans MTW messages over Serial
- *   https://gpsd.gitlab.io/gpsd/NMEA.html#_vhw_water_speed_and_heading
- *   https://gpsd.gitlab.io/gpsd/NMEA.html#_mtw_mean_temperature_of_water
- */
-
 #include "AA_Redsun_AT32Serial.h"
 
-#if 1//AA_Redsun_ST32Serial_ENABLED
-
 #include <AP_Vehicle/AP_Vehicle_Type.h>
-#if 1//APM_BUILD_TYPE(APM_BUILD_Rover) || APM_BUILD_TYPE(APM_BUILD_ArduSub) 
 
-//#include "AP_Airspeed.h"
 #include <AP_SerialManager/AP_SerialManager.h>
 
 #include <GCS_MAVLink/GCS.h>
@@ -69,10 +45,6 @@ bool AA_Redsun_AT32Serial::init()
                                     // by following call:
     hal.util->get_system_id_unformatted(uid2, uid_len);
 
-    /*GCS_SEND_TEXT(MAV_SEVERITY_INFO, "UID:%02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X%02X%02X %02X%02X",\
-        uid2[0],uid2[1],uid2[2],uid2[3],uid2[4],uid2[5],uid2[6],uid2[7],uid2[8],uid2[9],uid2[10],uid2[11],uid2[12],\
-        uid2[13],uid2[14],uid2[15],uid2[16],uid2[17]);*/
-
     for(int i=0;i<sizeof(lic);i++)
     {
         lic[i] = asc[(uid2[i]^asc2[i]) % (sizeof(asc)-1)];
@@ -90,15 +62,8 @@ bool AA_Redsun_AT32Serial::init()
 
     memset((uint8_t *)&crc_pack,0,sizeof(crc_pack));
 
-    //set_bus_id(AP_HAL::Device::make_bus_id(AP_HAL::Device::BUS_TYPE_SERIAL,0,0,0));
-
     _uart->begin(serial_manager.find_baudrate(AP_SerialManager::SerialProtocol_AT32, 0));
 
-    // make sure this sensor cannot be used in the EKF
-    //set_use(0);
-
-    // must set use zero offset to pass offset check for health
-    //set_use_zero_offset();
     return true;
 }
 
@@ -358,7 +323,3 @@ bool AA_Redsun_AT32Serial::decode_latest_term()
 
     return false;
 }
-
-#endif  // APM_BUILD_TYPE(APM_BUILD_Rover) || APM_BUILD_TYPE(APM_BUILD_ArduSub) 
-
-#endif  // AA_Redsun_ST32Serial_ENABLED
