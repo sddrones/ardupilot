@@ -183,8 +183,11 @@ SPIDEV ms5611    SPI3 DEVID2 MS5611_CS   MODE3   8*MHZ  8*MHZ
 #define FLASH_READOUT_PROTECTION #Lock flash readout protection after uploading the no-fly-zone file
 define RGB_LED_WS2812 0
 
-define SERIAL2_PROTOCOL 49
+define SERIAL2_PROTOCOL 5
 define SERIAL2_BAUD 115
+
+define SERIAL3_PROTOCOL 2
+define SERIAL3_BAUD 57
 
 # Do not allow reading flash from MAVFTP
 define AP_FILESYSTEM_SYS_FLASH_ENABLED 0
