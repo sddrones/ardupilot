@@ -243,44 +243,45 @@ void AP_SmartAudio::loop()
                         tx_en = command.param1;
                         if(tx_en == 0)
                         {
-                            set_power(0); 
-                            set_frequency(tx_freq, true);
+                            set_power(14+0x80);
+                            set_frequency(tx_freq, false);
                         }else
                         {
                             set_power(tx_power+0x80);
                             set_frequency(tx_freq, false);
                         }
+                        
+                        vtxex_en->set_and_save_by_name_ifchanged("VTXEX_en", tx_en);
                     }
                     if(tx_freq != (uint32_t)command.param2)
                     {
-                        tx_freq = command.param2;
                         if(tx_en > 0)
                         {
+                            tx_freq = command.param2;
                             set_frequency(tx_freq, false);
+                            vtxex_freq->set_and_save_by_name_ifchanged("VTXEX_freq", tx_freq);
                         }
                     }
                     if(tx_power != (uint32_t)command.param3)
-                    {
-                        tx_power = command.param3;
+                    { 
                         if(tx_en > 0)
                         {
+                            tx_power = command.param3;
                             set_power(tx_power+0x80);
                             set_frequency(tx_freq, false);
+                            vtxex_power->set_and_save_by_name_ifchanged("VTXEX_pwr", tx_power);
                         }
                     }
                     if(data_tx_gnd_db != (uint32_t)command.param4)
                     {
                         data_tx_gnd_db = command.param4;
+                        datatx_gnd_db->set_and_save_by_name_ifchanged("DATATX_gnd_db", data_tx_gnd_db);
                     }
                     if(data_tx_sky_db != (uint32_t)command.param5)
                     {
                         data_tx_sky_db = command.param5;
+                        datatx_sky_db->set_and_save_by_name_ifchanged("DATATX_sky_db", data_tx_sky_db);
                     }
-                    vtxex_en->set_and_save_by_name_ifchanged("VTXEX_en", tx_en);
-                    vtxex_freq->set_and_save_by_name_ifchanged("VTXEX_freq", tx_freq);
-                    vtxex_power->set_and_save_by_name_ifchanged("VTXEX_pwr", tx_power);
-                    datatx_gnd_db->set_and_save_by_name_ifchanged("DATATX_gnd_db", data_tx_gnd_db);
-                    datatx_sky_db->set_and_save_by_name_ifchanged("DATATX_sky_db", data_tx_sky_db);
                     
                     uint8_t channels[3];
                     channels[0] = gcs().get_channel_from_port_number(0);//USB MAVLink channel
@@ -369,18 +370,18 @@ void AP_SmartAudio::loop()
             _inline_buffer_length = 0;
             _is_waiting_response = false;
             debug("response timeout");
-        } else if (_initialised) {
-            if (/*AP::vtx().have_params_changed() ||*/_vtx_power_change_pending
-                || _vtx_freq_change_pending || _vtx_options_change_pending) {
-                update_vtx_params();
-                set_configuration_pending(true);
-                // we've tried to update something, re-request the settings so that they
-                // are reflected correctly
-                request_settings();
-            } else if (is_configuration_pending()) {
-                set_configuration_pending(false);
-            }
-        }
+         }// else if (_initialised) {
+        //     if (/*AP::vtx().have_params_changed() ||*/_vtx_power_change_pending
+        //         || _vtx_freq_change_pending || _vtx_options_change_pending) {
+        //         update_vtx_params();
+        //         set_configuration_pending(true);
+        //         // we've tried to update something, re-request the settings so that they
+        //         // are reflected correctly
+        //         request_settings();
+        //     } else if (is_configuration_pending()) {
+        //         set_configuration_pending(false);
+        //     }
+        // }
     }
 }
 
@@ -862,8 +863,8 @@ void AP_SmartAudio::update_vtx_settings(const Settings& settings)
 
     if(tx_en == 0)
     {
-        set_power(0); 
-        set_frequency(tx_freq, true);
+        set_power(14+0x80); 
+        set_frequency(tx_freq, false);
     }else{
         set_power(tx_power+0x80);
         set_frequency(tx_freq, false);
