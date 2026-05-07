@@ -195,6 +195,8 @@ define AP_FILESYSTEM_SYS_FLASH_ENABLED 0
 # Allow reading crashdump.bin from MAVFTP
 # define AP_CRASHDUMP_ENABLED 1 
 
+define AP_BATTERY_REDSUN_CAN_ENABLED 1
+
 # setup for OSD
 define OSD_ENABLED 1
 define HAL_OSD_TYPE_DEFAULT 1

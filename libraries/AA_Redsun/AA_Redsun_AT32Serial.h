@@ -27,6 +27,8 @@ public:
 
     bool get_temperature(float &temperature);
 
+    static uint8_t crc8(uint8_t *data, uint8_t length);
+
 private:
 
     AP_HAL::OwnPtr<AP_HAL::Device> _dev;
@@ -36,7 +38,6 @@ private:
     CRC_PACK crc_pack;
     uint16_t rx_index;
 
-    uint8_t crc8(uint8_t *data, uint8_t length);
 
     // add a single character to the buffer and attempt to decode
     // returns true if a complete sentence was successfully decoded

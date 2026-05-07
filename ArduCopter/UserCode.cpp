@@ -1,4 +1,5 @@
 #include "Copter.h"
+#include "AA_Redsun/AA_Redsun_CAN.h"
 
 #ifdef USERHOOK_INIT
 void Copter::userhook_init()
@@ -62,7 +63,6 @@ void ws2812(uint32_t rgb)
 void Copter::userhook_50Hz()
 {
     float temp;
-    
     // put your 50Hz code here
     if(isinit == 0)
     {
@@ -76,6 +76,11 @@ void Copter::userhook_50Hz()
         I = (float)copter.g.Temperature_Ctrl_I/1000;
         D = (float)copter.g.Temperature_Ctrl_D/1000;
         redsun_Temperature = new AA_Redsun_Temperature(temperature,P,I,D);
+
+        if(hal.can[0] != nullptr)
+        {
+            can.init();
+        }
     }else
     {
         redsun_AT32Serial->get_airspeed(temp);
@@ -114,10 +119,7 @@ void Copter::userhook_50Hz()
         {
             if(hal.can[0]->receive(canframe,time,canioflag) >= 0)
             {
-                #if RGB_LED_WS2812
-                cnt_50hz = 0;
-                ws2812(255L<<16);
-                #endif
+                GCS_SEND_TEXT(MAV_SEVERITY_INFO, "can_rx");
             }
         }
     }
