@@ -148,6 +148,17 @@ static void parse_and_send_battery_data(uint32_t can_id, const uint8_t* data, ui
             uint16_t cell14_voltage = (data[6] << 8) | data[5];
             AP_BattMonitor_RedsunCAN::set_battery_cells_13_14(cell13_voltage, cell14_voltage);
         }break;
+        case FC_TYPE_BAT_REMAIN:
+        {
+            uint8_t soc_pct = (data[6] << 24) | (data[5] << 16) | (data[4] << 8) | data[3];
+            AP_BattMonitor_RedsunCAN::set_battery_soc(soc_pct);
+        }break;
+        case FC_TYPE_BAT_TEMPERATURE:
+        {
+            float temperature = (data[6] << 24) | (data[5] << 16) | (data[4] << 8) | data[3];
+            temperature = temperature * 0.1f;
+            AP_BattMonitor_RedsunCAN::set_battery_temperature(temperature);
+        }break;
     }
     #endif
     // Debug information

@@ -10,6 +10,8 @@ bool AP_BattMonitor_RedsunCAN::_healthy = false;
 uint32_t AP_BattMonitor_RedsunCAN::_last_update_ms = 0;
 const uint32_t AP_BattMonitor_RedsunCAN::_timeout_ms = 5000;  // 5 second timeout
 uint16_t AP_BattMonitor_RedsunCAN::_cells[AP_BATT_MONITOR_CELLS_MAX] = {0};
+uint8_t AP_BattMonitor_RedsunCAN::_soc_pct = 0;  // Remaining battery percentage
+float AP_BattMonitor_RedsunCAN::_temperature = -273.0f;  // Temperature in degrees Celsius
 
 AP_BattMonitor_RedsunCAN::AP_BattMonitor_RedsunCAN(AP_BattMonitor &mon, AP_BattMonitor::BattMonitor_State &mon_state, AP_BattMonitor_Params &params)
     : AP_BattMonitor_Backend(mon, mon_state, params)
@@ -37,6 +39,10 @@ void AP_BattMonitor_RedsunCAN::read()
     for(int i=0; i<AP_BATT_MONITOR_CELLS_MAX; i++)
     {
         _state.cell_voltages.cells[i] = _cells[i];
+    }
+    // Update temperature（if valid）
+    if (_temperature >= -273.0f) {
+        _state.temperature = _temperature;
     }
 }
 
@@ -110,6 +116,30 @@ void AP_BattMonitor_RedsunCAN::set_battery_cells_13_14(uint16_t cell13, uint16_t
     _cells[12] = cell13;
     _cells[13] = cell14;
     _last_update_ms = AP_HAL::millis();
+}
+
+// Set remaining battery percentage
+void AP_BattMonitor_RedsunCAN::set_battery_soc(uint8_t soc_pct)
+{
+    _soc_pct = soc_pct;
+    _last_update_ms = AP_HAL::millis();
+}
+
+// Set battery temperature
+void AP_BattMonitor_RedsunCAN::set_battery_temperature(float temperature)
+{
+    _temperature = temperature;
+    _last_update_ms = AP_HAL::millis();
+}
+
+// Return remaining battery percentage
+bool AP_BattMonitor_RedsunCAN::capacity_remaining_pct(uint8_t &percentage) const
+{
+    if (!_healthy || (AP_HAL::millis() - _last_update_ms) > _timeout_ms) {
+        return false;
+    }
+    percentage = _soc_pct;
+    return true;
 }
 
 #endif // AP_BATTERY_REDSUN_CAN_ENABLED
