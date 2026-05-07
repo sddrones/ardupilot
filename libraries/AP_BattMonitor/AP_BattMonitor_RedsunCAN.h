@@ -22,11 +22,21 @@ public:
 
     // Return whether consumed energy data is provided
     virtual bool has_consumed_energy() const override { return true; }
+    
+    // Return whether cell voltage data is provided（must return true before the flight controller reads cell_voltages）
+    virtual bool has_cell_voltages() const override { return true; }
 
     // Static interface: set battery data（called by the external CAN module）
     static void set_battery_data(float voltage, float current_amps, bool healthy);
     static void set_battery_voltage(float voltage, bool healthy);
     static void set_battery_current(float current_amps, bool healthy);
+    static void set_battery_cells_1_2(uint16_t cell1, uint16_t cell2);
+    static void set_battery_cells_3_4(uint16_t cell3, uint16_t cell4);
+    static void set_battery_cells_5_6(uint16_t cell5, uint16_t cell6);
+    static void set_battery_cells_7_8(uint16_t cell7, uint16_t cell8);
+    static void set_battery_cells_9_10(uint16_t cell9, uint16_t cell10);
+    static void set_battery_cells_11_12(uint16_t cell11, uint16_t cell12);
+    static void set_battery_cells_13_14(uint16_t cell13, uint16_t cell14);
 
 private:
     // Static member variables store battery data
@@ -35,6 +45,7 @@ private:
     static bool _healthy;               // Whether healthy
     static uint32_t _last_update_ms;    // Last update time
     static const uint32_t _timeout_ms;  // Timeout（5translated）
+    static uint16_t _cells[AP_BATT_MONITOR_CELLS_MAX]; // Cell voltage（millivolts）
 };
 
 #endif // AP_BATTERY_REDSUN_CAN_ENABLED

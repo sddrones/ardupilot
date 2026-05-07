@@ -106,6 +106,48 @@ static void parse_and_send_battery_data(uint32_t can_id, const uint8_t* data, ui
             healthy = true;
             AP_BattMonitor_RedsunCAN::set_battery_current(current_amps, healthy);
         }break;
+        case FC_TYPE_BAT_CELL1_CELL2_VOLT:
+        {
+            uint16_t cell1_voltage = (data[4] << 8) | data[3];
+            uint16_t cell2_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_1_2(cell1_voltage, cell2_voltage);
+        }break;
+        case FC_TYPE_BAT_CELL3_CELL4_VOLT:
+        {
+            uint16_t cell3_voltage = (data[4] << 8) | data[3];
+            uint16_t cell4_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_3_4(cell3_voltage, cell4_voltage);
+        }break;
+        case FC_TYPE_BAT_CELL5_CELL6_VOLT:
+        {
+            uint16_t cell5_voltage = (data[4] << 8) | data[3];
+            uint16_t cell6_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_5_6(cell5_voltage, cell6_voltage);
+        }break;
+        case FC_TYPE_BAT_CELL7_CELL8_VOLT:
+        {
+            uint16_t cell7_voltage = (data[4] << 8) | data[3];
+            uint16_t cell8_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_7_8(cell7_voltage, cell8_voltage);
+        }break;
+        case FC_TYPE_BAT_CELL9_CELL10_VOLT:
+        {
+            uint16_t cell9_voltage = (data[4] << 8) | data[3];
+            uint16_t cell10_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_9_10(cell9_voltage, cell10_voltage);
+        }break;
+        case FC_TYPE_BAT_CELL11_CELL12_VOLT:
+        {
+            uint16_t cell11_voltage = (data[4] << 8) | data[3];
+            uint16_t cell12_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_11_12(cell11_voltage, cell12_voltage);
+        }break;
+        case FC_TYPE_BAT_CELL13_CELL14_VOLT:
+        {
+            uint16_t cell13_voltage = (data[4] << 8) | data[3];
+            uint16_t cell14_voltage = (data[6] << 8) | data[5];
+            AP_BattMonitor_RedsunCAN::set_battery_cells_13_14(cell13_voltage, cell14_voltage);
+        }break;
     }
     #endif
     // Debug information

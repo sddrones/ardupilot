@@ -26,7 +26,7 @@
 #if BOARD_FLASH_SIZE > 1024
 #define AP_BATT_MONITOR_CELLS_MAX           14
 #else
-#define AP_BATT_MONITOR_CELLS_MAX           12
+#define AP_BATT_MONITOR_CELLS_MAX           14 //20260507 
 #endif
 
 // declare backend class
