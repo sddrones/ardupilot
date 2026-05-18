@@ -276,7 +276,19 @@ THD_FUNCTION(AA_Redsun_CAN::_can_thread, arg) {
         can->update();
         
         // Delay briefly to yield CPU to other threads
-        chThdSleepMicroseconds(1000); // 1ms
+        chThdSleepMicroseconds(5000); // 5ms
+        // uint8_t data[8];
+        // uint16_t type = FC_TYPE_CMD;
+        // uint32_t data32 = FC_CMD_HEARTBEAT;
+        // data[0] = CMD_FLIGHT_CTRL_ID;
+        // data[1] = type & 0x00ff;
+        // data[2] = type >> 8;
+        // data[3] = data32 & 0x00ff;
+        // data[4] = data32 >> 8;
+        // data[5] = data32 >> 16;
+        // data[6] = data32 >> 24;
+        // data[7] = AA_Redsun_AT32Serial::crc8(data, 7);
+        // can->send_frame_std(CAN_FLIGHT_CTRL_HEARTBEAT_ADDR, data, 8);
     }
 }
 
