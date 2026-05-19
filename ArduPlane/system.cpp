@@ -2,12 +2,14 @@
 
 #include "qautotune.h"
 
+#include <AP_HAL/I2CDevice.h>
 /*****************************************************************************
 *   The init_ardupilot function processes everything we need for an in - air restart
 *        We will determine later if we are actually on the ground and process a
 *        ground start in that case.
 *
 *****************************************************************************/
+#define GET_I2C_DEVICE(bus, address) hal.i2c_mgr->get_device(bus, address)
 
 static void failsafe_check_static()
 {
@@ -70,7 +72,30 @@ void Plane::init_ardupilot()
 
     // setup telem slots with serial ports
     gcs().setup_uarts();
+/****************************************************/
+    redsun_AT32F421 = AA_Redsun_AT32F421::probe(std::move(GET_I2C_DEVICE(HAL_REDSUN_AT32F421_BUS, HAL_REDSUN_AT32F421_I2C_ADDR)));
+    
+    redsun_AT32Serial = new AA_Redsun_AT32Serial();
+    redsun_AT32Serial->init();
+    //hal.gpio->pinMode(1,HAL_GPIO_OUTPUT);
+    float temperature,P,I,D;
+    temperature = plane.g.Temperature_Ctrl_target_temperature;
+    P = (float)plane.g.Temperature_Ctrl_P/1000;
+    I = (float)plane.g.Temperature_Ctrl_I/1000;
+    D = (float)plane.g.Temperature_Ctrl_D/1000;
+    redsun_Temperature = new AA_Redsun_Temperature(temperature,P,I,D);
 
+    // Initialize the LED parameter system
+    redsun_LED = new AA_Redsun_LED();
+    if (redsun_LED != nullptr) {
+        redsun_LED->init();
+    }
+
+    if(hal.can[0] != nullptr)
+    {
+        can.init();
+    }
+/****************************************************/
 
 #if OSD_ENABLED == ENABLED
     osd.init();

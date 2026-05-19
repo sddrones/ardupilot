@@ -982,6 +982,18 @@ const AP_Param::Info Plane::var_info[] = {
     // @Path: ../libraries/AP_Notify/AP_Notify.cpp
     GOBJECT(notify, "NTF_",  AP_Notify),
 
+    GSCALAR(Temperature_Ctrl_target_temperature, "temperature_set",         45),
+    GSCALAR(Temperature_Ctrl_P, "temperature_P",         20000),
+    GSCALAR(Temperature_Ctrl_I, "temperature_I",         1000),
+    GSCALAR(Temperature_Ctrl_D, "temperature_D",         1000),
+
+    GSCALAR(VTX_EX_ENABLE, "VTXEX_en",         1),
+    GSCALAR(VTX_EX_FREQ, "VTXEX_freq",         5805),
+    GSCALAR(VTX_EX_POWER, "VTXEX_pwr",         800),
+
+    GSCALAR(datatx_gnd_db, "DATATX_gnd_db",         32),
+    GSCALAR(datatx_sky_db, "DATATX_sky_db",         32),
+
     // @Group: 
     // @Path: Parameters.cpp
     GOBJECT(g2, "",  ParametersG2),
@@ -1265,6 +1277,10 @@ const AP_Param::GroupInfo ParametersG2::var_info[] = {
     // @Path: ../libraries/AC_PrecLand/AC_PrecLand.cpp
     AP_SUBGROUPINFO(precland, "PLND_", 35, ParametersG2, AC_PrecLand),
 #endif
+
+    // @Group: LED_
+    // @Path: ../libraries/AA_Redsun/AA_Redsun_LED.cpp
+    AP_SUBGROUPINFO(led_params, "LED_", 36, ParametersG2, AA_Redsun_LED_Params),
 
     AP_GROUPEND
 };

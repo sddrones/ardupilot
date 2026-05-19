@@ -47,6 +47,10 @@
 #include <AP_Stats/AP_Stats.h>     // statistics library
 #include <AP_Beacon/AP_Beacon.h>
 
+#include <AA_Redsun/AA_Redsun_AT32Serial.h>
+#include <AA_Redsun/AA_Redsun_Temperature.h>
+#include <AA_Redsun/AA_Redsun_CAN.h>
+
 #include <AP_AdvancedFailsafe/AP_AdvancedFailsafe.h>
 #include <APM_Control/APM_Control.h>
 #include <APM_Control/AP_AutoTune.h>
@@ -128,6 +132,8 @@
  */
 class Plane : public AP_Vehicle {
 public:
+    friend class AA_Redsun_AT32Serial;
+    friend class AP_Arming;
     friend class GCS_MAVLINK_Plane;
     friend class Parameters;
     friend class ParametersG2;
@@ -260,6 +266,10 @@ private:
     // Rally Points
     AP_Rally rally;
 #endif
+
+    AA_Redsun_CAN can;
+    AA_Redsun_AT32Serial *redsun_AT32Serial;
+    AA_Redsun_Temperature *redsun_Temperature;
 
 #if AC_PRECLAND_ENABLED
     void precland_update(void);

@@ -357,6 +357,18 @@ public:
         k_param_acro_yaw_rate,
         k_param_takeoff_throttle_max_t,
         k_param_autotune_options,
+
+        k_param_Temperature_Ctrl_target_temperature,
+        k_param_Temperature_Ctrl_P,
+        k_param_Temperature_Ctrl_I,
+        k_param_Temperature_Ctrl_D,
+
+        k_param_VTX_EX_ENABLE,
+        k_param_VTX_EX_FREQ,
+        k_param_VTX_EX_POWER,
+
+        k_param_datatx_gnd_db,
+        k_param_datatx_sky_db,
     };
 
     AP_Int16 format_version;
@@ -467,6 +479,18 @@ public:
     AP_Int8 override_channel;
 #endif
     AP_Int16 gcs_pid_mask;
+
+    AP_Int32 Temperature_Ctrl_target_temperature;
+    AP_Int32 Temperature_Ctrl_P;
+    AP_Int32 Temperature_Ctrl_I;
+    AP_Int32 Temperature_Ctrl_D;
+
+    AP_Int32 VTX_EX_ENABLE;
+    AP_Int32 VTX_EX_FREQ;
+    AP_Int32 VTX_EX_POWER;
+
+    AP_Int32 datatx_gnd_db;
+    AP_Int32 datatx_sky_db;
 };
 
 /*
@@ -591,6 +615,9 @@ public:
 
     // just to make compilation easier when all things are compiled out...
     uint8_t unused_integer;
+
+    // LED parameters
+    AA_Redsun_LED_Params led_params;
 };
 
 extern const AP_Param::Info var_info[];

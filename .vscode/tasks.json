@@ -72,6 +72,20 @@
             "problemMatcher": []
         },
         {
+            "label": "compile_plane",
+            "type": "shell",
+            "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf plane",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "clean",
             "type": "shell",
             "command": "cd D:/test/MyFlight/ardupilot20240710 && ./waf clean",
