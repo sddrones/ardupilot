@@ -15,6 +15,7 @@ void NavEKF3_core::controlFilterModes()
     if (motorsArmed && !prevMotorsArmed) {
         // set the time at which we arm to assist with checks
         timeAtArming_ms =  imuSampleTime_ms;
+        _gsfManualYawApplied = false;
     }
 
     // Detect if we are in flight on or ground

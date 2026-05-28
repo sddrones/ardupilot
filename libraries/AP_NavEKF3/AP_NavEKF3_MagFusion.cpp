@@ -248,10 +248,11 @@ void NavEKF3_core::SelectMagFusion()
             realignYawGPS(false);
             yaw_source_reset = false;
         } else {
-            if (!yawAlignComplete && yaw_source == AP_NavEKF_Source::SourceYaw::GSF && frontend->_gsfYaw >= 0.0f) {
+            if (!_gsfManualYawApplied && yaw_source == AP_NavEKF_Source::SourceYaw::GSF && frontend->_gsfYaw >= 0.0f) {
                 rotationOrder order;
                 bestRotationOrder(order);
                 resetQuatStateYawOnly(radians(frontend->_gsfYaw), sq(radians(5.0f)), order);
+                _gsfManualYawApplied = true;
                 GCS_SEND_TEXT(MAV_SEVERITY_INFO, "EKF3 IMU%u yaw manually set to %.0f deg",
                               (unsigned)imu_index, (double)frontend->_gsfYaw);
             }

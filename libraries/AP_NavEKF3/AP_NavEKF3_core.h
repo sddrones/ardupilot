@@ -1542,6 +1542,7 @@ private:
     uint8_t EKFGSF_yaw_reset_count;         // number of emergency yaw resets performed
     bool EKFGSF_run_filterbank;             // true when the filter bank is active
     uint8_t EKFGSF_yaw_valid_count;         // number of updates since the last invalid yaw estimate
+    bool _gsfManualYawApplied;              // true once the manual GSF yaw has been applied
 
     // logging timestamps
     uint32_t lastLogTime_ms;

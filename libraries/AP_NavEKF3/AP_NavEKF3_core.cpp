@@ -292,6 +292,7 @@ void NavEKF3_core::InitialiseVariables()
     gpsIsInUse = false;
     motorsArmed = false;
     prevMotorsArmed = false;
+    _gsfManualYawApplied = false;
     memset(&gpsCheckStatus, 0, sizeof(gpsCheckStatus));
     gpsSpdAccPass = false;
     ekfInnovationsPass = false;
