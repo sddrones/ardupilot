@@ -101,8 +101,12 @@ static void parse_and_send_battery_data(uint32_t can_id, const uint8_t* data, ui
         }break;
         case FC_TYPE_BAT_CURRENT:
         {
-            uint32_t current_raw = (data[6] << 24) | (data[5] << 16) | (data[4] << 8) | data[3];
+            int32_t current_raw = (data[6] << 24) | (data[5] << 16) | (data[4] << 8) | data[3];
             current_amps = current_raw * 0.001f;
+            if(current_amps < 0)
+            {
+                current_amps = -current_amps;
+            }
             healthy = true;
             AP_BattMonitor_RedsunCAN::set_battery_current(current_amps, healthy);
         }break;
