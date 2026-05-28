@@ -734,6 +734,14 @@ const AP_Param::GroupInfo NavEKF3::var_info2[] = {
     // @Units: m
     AP_GROUPINFO("GPS_VACC_MAX", 10, NavEKF3, _gpsVAccThreshold, 0.0f),
 
+    // @Param: GSF_YAW
+    // @DisplayName: GSF manual yaw override
+    // @Description: When EK3_SRC1_YAW is GSF and this is set >= 0, use this as initial yaw (degrees) instead of requiring GPS velocity for GSF convergence. Set negative to disable.
+    // @Range: -1 360
+    // @Units: deg
+    // @User: Standard
+    AP_GROUPINFO("GSF_YAW", 11, NavEKF3, _gsfYaw, -1.0f),
+
     AP_GROUPEND
 };
 
